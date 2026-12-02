@@ -1,111 +1,93 @@
-# 11｜第1層Attentionの活性再利用とLinear実行領域Head（正本）
+# 11｜第1Attentionの共有活性と各層直前の状態
 
-> **研究の中心的な構成。** これは最初から指定されていた計算共有の前提を正確に説明する文書である。**性能改善を確認した結果ではなく、設計仕様**。活性の厳密なTap位置は未決であり、勝手に確定しない。
+> **現行仕様：`layerwise`。** 各中間層が自分の線形予測器を持ち、共有した初段活性と、その層直前の実状態を読む。初段だけで全マスクを決める旧 `early_global` と区別する。
 
-## 1. 最初から変えない構造
+## 1. 変数表
 
-**既存LLMの第1Transformer層Self-Attentionを通常どおり一度だけ実行する。その計算で得た活性を、LLM本体の残りの処理と、実行領域を学習する単一のLinear Headの双方が参照する。**
+本文のBlock番号は1始まり。コードの `layer_index` は**中間層の中での0始まり**であり、第2Blockに対して0を渡す。Decoder全体の0始まり番号とは一つずれる。
 
-- Router専用の第2のAttentionモデルや別のLLMを立てない。
-- **第1層のSelf-AttentionだけでなくMLPまで必ず実行する**。Headの判定によって第1層を途中で終了しない。
-- **Linear Headが生成するのは中間Transformer層すべての実行マスク**であり、Hidden Stateの変換結果ではない。
-- **最終層も常時実行**する。その他の中間層はDecodeの各トークンについてON/OFFを一括選択する。
-- **重みは全凍結、学習対象はLinear HeadのW,bのみ**。
-- 活性共有は**同じ現在トークンのAttention出力を2つの経路で使用すること**。過去トークンのAttention活性を直接コピーすることとは区別する。過去の状態の再利用は通常のKVキャッシュが担う。
-- **Linear Headに活性を渡すだけでGPUが速くなったと主張しない**。標準の元モデルは元から第1Attentionを1回実行している。Headの追加行列積・Tensor分岐・同期はコストになる。
-
-## 2. 依存関係（GPU上の並列性までは意味しない）
-
-```mermaid
-flowchart TD
-    A[Embedding] --> B[既存第1層Self-Attention]
-    B --> C[計算済みAttentionの活性を共有]
-    C --> H[Linear Head<br/>中間層全体のON/OFFを一括予測]
-    C --> R[第1層の残差・MLPを完了]
-    H --> E[中間層Executor]
-    R --> E
-    H --> K[KV Scheduler]
-    K -. 正しい過去KV .-> E
-    E --> F[最終Transformer層を必ず実行]
-    F --> G[既存LM Head / 次トークン]
-```
-
-**Executorのデータ入力**は第1Blockが**完全に終わったHidden State**。**Executorの制御入力**はLinear Headの中間層マスク。この区別を失うと意図しない計算経路になる。
-
-## 3. Attention活性のどこを読むか（まだ未決）
-
-第1層のAttention演算の周辺には、異なるTensorがある。いずれも専用の2回目のAttentionを必要としないが、**数値値・Headの表現力・同期条件は同一ではない**。
-
-| 候補 | Headの入力 | 第1層のMLPを実行するか | 設計上の扱い |
-|---|---|---|---|
-| **A** | Attention出力射影後、**残差加算の前**の活性ベクトル | **必ず実行** | 未決 |
-| **B** | Attention出力の**残差加算後**の活性ベクトル | **必ず実行** | 未決 |
-| **C** | 第1Transformer BlockをMLPまで完了したHidden State | **必ず実行** | 以前の文書で使われた入力点。Attentionを再計算しないが、「Attention直後」とは異なる |
-
-**いま確定しているのは「第1Attentionで計算済みの活性を再利用する」という点まで**。A/Bをどちらか選定済みとは扱わない。Cは実装の比較対象・従来表記の対応として残すが、ユーザーの意図を置き換える主方式とはしない。
-
-**注意：** `output_attentions`などで見られる**Attention重み行列**は、ここでいう**活性ベクトル**ではない。Attentionの結果として得られるHidden State側のTensorを参照する。
-
-## 4. 候補A/Bの数理整理
-
-**変数表**
-
-| 記号 | 日本語の意味・定義 | 単位（SI） | 定義域・前提 | 型 |
+| 記号 | 意味・定義 | SI単位 | 定義域・前提 | 型・形状 |
 |---|---|---|---|---|
-| \(t\) | Decode位置 | 1 | 1以上 | 整数 |
-| \(L\) | Transformer層数 | 1 | Qwen3=28、Nanbeige=52 | 正整数 |
-| \(d\) | 隠れ幅 | 1 | Qwen3=1024、Nanbeige=7168 | 正整数 |
-| \(x_t\) | 第1層へ入力される隠れ状態 | 1 | \(\mathbb R^d\) | ベクトル |
-| \(\mathcal N_A\) | 第1層Attention前の正規化 | 1 | \(\mathbb R^d\to\mathbb R^d\)、LLM重み凍結 | 写像 |
-| \(\mathcal A_1\) | 第1層Self-Attention（出力射影を含む） | 1 | \(x_t\)・位置・過去KVを入力とする既存演算 | 写像 |
-| \(a_t\) | 第1Attentionの出力射影後、残差加算前の活性 | 1 | \(\mathbb R^d\) | ベクトル |
-| \(u_t\) | Attention残差加算後の活性 | 1 | \(\mathbb R^d\) | ベクトル |
-| \(\mathcal N_M\) | MLP前の正規化 | 1 | \(\mathbb R^d\to\mathbb R^d\)、凍結 | 写像 |
-| \(\mathcal M_1\) | 第1層のMLP | 1 | \(\mathbb R^d\to\mathbb R^d\)、凍結 | 写像 |
-| \(h_t^{(1)}\) | 第1Transformer Block完了後の隠れ状態 | 1 | \(\mathbb R^d\) | ベクトル |
-| \(f_t\) | Linear Headの選択済み入力（候補A/B） | 1 | \(a_t\)または\(u_t\) | ベクトル |
-| \(W\) | 学習可能なLinear Headの重み | 1 | \(\mathbb R^{(L-2)\times d}\) | 行列 |
-| \(b\) | 学習可能なLinear Headのbias | 1 | \(\mathbb R^{L-2}\) | ベクトル |
-| \(\sigma\) | 要素ごとのSigmoid | 1 | \(\mathbb R\to(0,1)\) | 関数 |
-| \(p_t\) | 全中間層のON確率 | 1 | \((0,1)^{L-2}\) | 確率ベクトル |
-| \(m_t\) | 全中間層の実行マスク | 1 | \(\{0,1\}^{L-2}\) | 二値ベクトル |
+| \(t\) | Decodeトークンの位置 | 1（無次元） | 非負整数 | スカラー整数 |
+| \(L\), \(d\) | Block数、Hidden幅 | 1 | \(L\ge3,d\ge1\) | スカラー整数 |
+| \(j\) | 判断する中間層 | 1 | \(2\le j\le L-1\) | スカラー整数 |
+| \(x_t\) | 第1Blockへの入力残差ストリーム | 1 | 凍結モデルの現在トークン | ベクトル、\(\mathbb R^d\) |
+| \(a_t\) | 第1Attentionの出力射影後、残差加算前の活性 | 1 | 通常Forwardで一度だけ計算 | ベクトル、\(\mathbb R^d\) |
+| \(u_t\) | 第1Attentionの残差加算後の状態 | 1 | \(u_t=x_t+a_t\) | ベクトル、\(\mathbb R^d\) |
+| \(f_t\) | 各予測器へ共有する初段活性 | 1 | \(a_t\) または \(u_t\) | ベクトル、\(\mathbb R^d\) |
+| \(h_{t,j}\) | 第\(j\) Blockの実行直前、入力正規化より前の実状態 | 1 | 先行する層の実行／Skip結果に依存 | ベクトル、\(\mathbb R^d\) |
+| \(w_j\), \(b_j\) | 第\(j\)層予測器の学習重み・bias | 1 | 中間層ごとに独立したパラメータ | ベクトル \(\mathbb R^{2d}\)、スカラー実数 |
+| \(w_j^{(f)}\), \(w_j^{(h)}\) | \(w_j\)の前半と後半 | 1 | 各\(d\)要素 | ベクトル、\(\mathbb R^d\) |
+| \(z_{t,j}\) | 実行判定のlogit | 1 | 任意の実数 | スカラー |
+| \(p_{t,j}\) | 探索補正前の実行確率 | 1 | \(0<p_{t,j}<1\) | スカラー確率 |
+| \(m_{t,j}\) | 対象層を実行するか | 1 | 0=Skip、1=ON | スカラー二値 |
+| \(\sigma\) | logistic sigmoid関数 | 1 | 実数を0と1の間へ写す | スカラー関数 |
+| \(P\) | 追加学習パラメータ数 | 1 | biasあり、全中間層に配置 | スカラー整数 |
 
-Qwen3/Llama系の**概念上の**第1Blockは：
+Hidden値の単位は物理量のSI単位を持たず、すべて無次元として扱う。
 
-```math
-a_t=\mathcal A_1\!\left(\mathcal N_A(x_t);\ {\rm position,KV}\right),\qquad
-u_t=x_t+a_t
-```
+## 2. 二つの入力を使う線形判断
+
+現行実装は二つの入力を連結する。
 
 ```math
-h_t^{(1)}=u_t+\mathcal M_1\!\left(\mathcal N_M(u_t)\right)
+z_{t,j}=w_j^\top[f_t;h_{t,j}]+b_j,
+\qquad p_{t,j}=\sigma(z_{t,j}).
 ```
 
-Linear Headは**第1層で既に生成した**いずれかの活性を読むだけ：
+ここで \(\sigma\) はlogistic sigmoid。連結を展開すれば、同じ計算は次の二項の和になる。
 
 ```math
-f_t\in\{a_t,u_t\},\qquad p_t=\sigma(Wf_t+b)
+z_{t,j}=(w_j^{(f)})^\top f_t+(w_j^{(h)})^\top h_{t,j}+b_j.
 ```
 
-**この式はどちらのTapを採用するかを決めていない**。Tapは**モデル・実装の設計として一つを選び、トークンごとにTapを切り替える別の学習対象は作らない**。実際のマスクをサンプリングする確率分布・探索ノイズ・生成報酬の学習条件は[02](02_ROUTER_TRAINING.md)を参照。
+学習時は探索補正後の実行確率から1ビットをサンプルし、開発評価時は確率0.5以上でONとする。[02](02_ROUTER_TRAINING.md)。
 
-**正確性の不変条件：** Headによる判定とは独立に、Executorへ入るLLMのHidden Stateは\(h_t^{(1)}\)。Head出力をLLMのHidden Stateに足したり、MLPを省いたりしてはいけない。
+これは**両状態を参照する最小の線形実装**として選択した。連結自体をユーザーの指定や新規性と扱わない。非線形な相互作用を追加するMLPや別のAttentionは導入していない。
 
-**次元チェック：** 正規化・Attention・MLPと残差の各項はd次元の無次元の内部活性。\(Wf_t+b\)はL−2次元の無次元スコアで、\(\sigma\)により確率になる。
+**次元確認：** 連結入力は長さ\(2d\)、重みも長さ\(2d\)。内積は無次元のスカラーとなり、スカラーbiasを加えてsigmoidへ渡せる。
 
-**ERROR CHECK：** モデルのBackend、Fused Kernel、LayerNorm/RMSNorm、RoPE、GQA、Attention Cacheの更新順序が変わればTap取得方法も変わり得る。本節は**設計上の依存関係**を示すだけで、Kernelが並列に実行できること、追加オーバーヘッドゼロであること、精度・高速化を示すものではない。
+## 3. 実行順序
 
-## 5. KV補完との関係
+1. 現在トークンの第1BlockでAttentionを通常通り一度だけ実行し、Tapを取得する。第1層MLPも必ず完了する。
+2. 第2Blockの直前で、共有Tapと実際の残差ストリームを第2Block用の予測器へ渡す。
+3. ONならそのBlockを実行する。OFFならAttention・MLPを実行せず、同じ残差ストリームを次へ渡す。KVは選択したEager／Lazy方式で管理する。
+4. 次の中間Blockの直前に、**その時点の新しい実状態**で次の予測器を呼ぶ。これを全中間Blockで繰り返す。
+5. 最終BlockとLM Headを必ず実行する。
 
-第1層は常時実行するため、そのAttentionは通常のLLMと同じKVキャッシュを利用する。**中間層をSkipした後、同じ層を再びONにした際に不足する過去KV**は、[03 KV補完](03_KV_CACHE.md)が扱う。
+初段活性は同じトークンの中では共有される。一方、各層直前の状態は前段の判断で変わる。全層実行した教師経路のHidden Stateをあらかじめ集めて使うことも、未来の層出力を読むこともしない。層ごとの判断は、対象BlockのForwardおよび実行に必要なLazy KV補完より先に行う。
 
-すべての層を同じ経路に固定することではなく、**活性からトークンに適応した複数層の実行領域を学習すること**が主目的。KV補完はその動的経路に従って必要なときだけ正しい値を準備する。
+例えば第2BlockをSkipすると第3Blockはそのままの状態を見る。第2Blockを実行すると第3Blockは更新後の状態を見る。同じ初段活性でも第3Blockの判断が変わり得る。
 
-## 6. 参照資料と管理
+## 4. Tapと学習範囲
 
-- [Qwen3DecoderLayer（Transformersの実装）](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py)：Self-Attentionの残差加算とMLPの順序の一次コード参照。
-- [Nanbeige4.3-33BのモデルConfig](https://huggingface.co/Nanbeige/Nanbeige4.3-33B/blob/main/config.json)：LlamaForCausalLM、52層・隠れ幅7168の構造。
+| Tap | 取得位置 | 注意 |
+|---|---|---|
+| `pre_residual` | 第1Attentionの出力射影後、残差加算前 | Attentionの重み行列とは異なる |
+| `post_residual` | 第1Attention出力を入力残差へ加えた後、MLPより前 | 実装上の既定値。科学的に優位と決めたわけではない |
 
-研究方法に関する決定は[DECISIONS](DECISIONS.md)へ追記し、A/BのTapを選ぶまでは**未決**と明示する。
+どちらも通常計算の既存Tensorを利用し、予測器専用のAttentionを増やさない。第1Blockを途中終了させず、MLPを完了した状態を第2Blockへ渡す。共有Tapと各層入力はBackboneから切り離し、勾配は追加した線形予測器群にだけ保持する。
 
-[01 研究の骨格](01_FOUNDATIONS.md)｜[02 Linear Head学習](02_ROUTER_TRAINING.md)｜[03 KV補完](03_KV_CACHE.md)｜[文書ガイド](README.md)
+## 5. パラメータ数と互換性
+
+中間層は\(L-2\)個。各分類器が\(2d\)個の重みとbiasを1個持つので、
+
+```math
+P=(L-2)(2d+1).
+```
+
+Qwen3-0.6Bでは\(L=28,d=1024\)より、\(P=26\times2049=53{,}274\)。整数個数同士の積であり、単位は無次元のパラメータ数で整合する。
+
+コードの `LayerwiseLinearMaskHead.heads` は中間層ごとの `Linear(2*d,1)` を保持する。旧 `LinearMaskHead` は `early_global` として残す。入力幅と構造が異なるため、旧checkpointを現行構成として読み込まない。構造タグ、routing、モデル情報を記録し、評価時に整合を検査する。
+
+## 6. 検査する性質
+
+- 初段活性だけ／層直前状態だけを個別に変えたとき、指定した重みの下で対応するlogitが変わる。
+- 先行するSkip判断を変えると、後の予測器へ渡る状態が実経路に合わせて変わる。
+- 各中間層の予測器に勾配が届き、Backboneには勾配・更新がない。
+- 第1Attentionの呼出しは現在トークンにつき一度、第1層MLPと最終Blockは必須。
+- 同じトークン列と実行経路ならEager／Lazyの出力が許容誤差内で一致する。
+
+**ERROR CHECK：** 初段活性の共有と、予測器が一つだけであることは別の概念。現行は共有入力を読む複数の線形予測器である。逐次判断のマスク全体を、初段条件付きの独立な一括Bernoulliと扱わない。[02 学習](02_ROUTER_TRAINING.md)。
+
+[01 骨格](01_FOUNDATIONS.md)｜[13 実行手順](13_EXPERIMENT_RUNBOOK.md)

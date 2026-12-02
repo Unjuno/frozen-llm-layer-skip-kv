@@ -1,5 +1,7 @@
 """Pre-specified, matched-depth early-activation diagnostic, v2.
 
+HISTORICAL FIRST-ONLY DIAGNOSTIC. This does not evaluate the corrected
+layerwise heads that also read each layer's actual pre-computation state.
 Not full 26-bit RLOO, not end-to-end generation, not a GPU benchmark.
 Native Qwen3 processes a full chat prefill and a common answer prefix.
 At the final single-token decode step, each candidate runs the same number

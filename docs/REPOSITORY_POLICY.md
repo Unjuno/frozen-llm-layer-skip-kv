@@ -4,11 +4,11 @@
 
 ## 基本仕様を守る優先順位
 
-**研究の中心は[01 研究の骨格](01_FOUNDATIONS.md)と[11 第1Attention活性の共有・Linear Head](11_SHARED_ACTIVATION_ROUTING.md)。** 最初から指定されている「第1Attentionの活性を再利用し、Linear Headでトークン別の全中間層実行領域を学習する」設計を、KV補完負債・GPU費用・経路維持などの派生案で上書きしない。
+**研究の中心は[01 研究の骨格](01_FOUNDATIONS.md)と[11 第1Attention活性の共有・Linear Head](11_SHARED_ACTIVATION_ROUTING.md)。** 最初から指定されている「第1Attentionの活性を共有し、各中間層の線形予測器がその層直前の実状態も使って判断する」設計を、KV補完負債・GPU費用・経路維持などの派生案で上書きしない。
 
 - **設計仕様・未決事項を区別**し、Tap位置や追加の損失項を助手が勝手に確定しない。
 - **KV Cache関連の数理文書（06/08/09）や新規性監査（10）は補助資料**として維持し、研究目的の正本は01/11とする。
-- 2026-11-18の実験実施依頼に基づき、旧CPU合成Decoderの正確性テストを実行済み（[12](12_CPU_CORRECTNESS_PILOT.md)）。2026-11-25までに新Qwen3構造の実行・学習・KV Microbenchmarkコードも作成した（[13](13_EXPERIMENT_RUNBOOK.md)）。**11月25日、CPU統合13テストおよび事前学習済みQwen3の短い固定ReplayでPASS**（[実測](../results/qwen3_real_cpu_fp32_2026-11-25.json)）。実モデル学習・GPU計測は未実施と区別する。
+- 2026-11のCPU正確性検査と旧Head学習は [12](12_CPU_CORRECTNESS_PILOT.md)・[14](14_EARLY_ACTIVATION_PILOT.md) に履歴として保存する。2026-12-02のユーザー依頼は、必要な実装修正と実験できる状態への整備を認めている。修正版の実行方法は [13](13_EXPERIMENT_RUNBOOK.md)、新しい測定は [15](15_LAYERWISE_READINESS.md) に分離し、旧測定を修正版の証拠へ読み替えない。
 - 主設計との矛盾が見つかった場合は、[設計判断ログ](DECISIONS.md)に訂正理由を追記し、GitHubの最新文書を整合させる。
 
 ## 文書の役割（正本を一つにする）
@@ -17,12 +17,12 @@
 - [文書ガイド](README.md)：読む順番・編集先の索引。
 - [01 骨格](01_FOUNDATIONS.md)：研究目的、確定仕様、モデル構造。
 - [02 Router学習](02_ROUTER_TRAINING.md)：学習方法・数式・探索。
-- [11 第1Attention共有](11_SHARED_ACTIVATION_ROUTING.md)：既存Attention活性の再利用、Linear Headとの分岐点、Tap未決事項。
+- [11 第1Attention共有](11_SHARED_ACTIVATION_ROUTING.md)：既存Attention活性の再利用、各層直前の実状態、線形予測器の判断時点、Tapの選択。
 - [03 KV補完](03_KV_CACHE.md)：保存、復元、GPUメモリ、不変条件。
 - [04 実験評価](04_EVALUATION.md)：アブレーション、H/T/D/C/U、測定条件。
 - [05 検証ゲート](05_GATES.md)：段階移行、現状、未決事項。
-- [06 最適化対象](06_OPTIMIZATION_TARGETS.md)：最適化の優先課題と限界分析（**提案**）。
-- [07 学習方策](07_POLICY_LEARNING_PIPELINE.md)：Router学習・Schedulerとの連携（**提案**）。
+- [06 最適化対象](06_OPTIMIZATION_TARGETS.md)：最適化の優先課題と限界分析（**旧構成の補助提案**）。
+- [07 学習方策](07_POLICY_LEARNING_PIPELINE.md)：Router学習・Schedulerとの連携（**旧構成の補助提案**）。
 - [08 初回KV需要](08_KV_FIRST_USE_MODEL.md)：需要の確率・時刻・補完バースト・保持コスト（**理論設計・未確定**）。
 - [09 最終ON位置とKV射影](09_LAST_USE_BOUND.md)：正確なCache意味論下で本当に不要となるKV組数（**条件付き命題**）。
 - [10 新規性と合理性](10_NOVELTY_AND_RATIONALITY.md)：既知技術と本研究の差分候補、未検証の主張（**研究監査**）。

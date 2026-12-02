@@ -1,5 +1,7 @@
 """Bounded diagnostic: is early attention informative for equal-depth path choice?
 
+HISTORICAL FIRST-ONLY DIAGNOSTIC. This does not evaluate the corrected
+layerwise heads that also read each layer's actual pre-computation state.
 This is a one-step counterfactual probe, NOT the proposed online RLOO policy.
 For each held-in/held-out arithmetic prompt, keep a common gold answer prefix
 and an identical current whitespace token; evaluate three prespecified masks,

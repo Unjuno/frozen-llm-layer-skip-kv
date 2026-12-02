@@ -19,12 +19,22 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import torch
-from torch import nn
+from huggingface_hub import snapshot_download
 from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
 from transformers.models.qwen3.configuration_qwen3 import Qwen3Config
 from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
+from transformers.utils import is_offline_mode
 
-from frozen_skip.qwen3_reference import LinearMaskHead, Qwen3ReferenceRouter
+from frozen_skip.qwen3_reference import (
+    Qwen3ReferenceRouter, initialize_mask_head, make_mask_head,
+)
+
+
+ROUTING_MODES = ("layerwise", "early_global")
+HEAD_ARCHITECTURES = {
+    "layerwise": "layerwise_pre_state_v1",
+    "early_global": "early_global_v1",
+}
 
 
 def default_device(value):
@@ -38,6 +48,20 @@ def default_dtype(value, device):
         return torch.bfloat16 if device.type == "cuda" else torch.float32
     return {"float32": torch.float32, "bfloat16": torch.bfloat16,
             "float16": torch.float16}[value]
+
+
+def resolve_model_snapshot(model_id, revision):
+    """Resolve immutable Qwen assets before asking Transformers to load them.
+
+    Transformers 4.57.3's tokenizer regex check otherwise calls Hub model_info
+    even with a cached checkpoint and offline mode. Loading a local snapshot
+    avoids that unrelated lookup and keeps tokenizer/model on the same commit.
+    """
+    if not revision or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Real checkpoint requires --revision with a fixed commit SHA")
+    return snapshot_download(
+        repo_id=model_id, revision=revision, local_files_only=is_offline_mode(),
+        allow_patterns=["*.json", "*.safetensors", "*.model", "merges.txt", "*.jinja"])
 
 
 def load_model(args):
@@ -58,12 +82,11 @@ def load_model(args):
         input_ids = torch.tensor([[2, 14, 9, 17]], device=device)
         revision = "randomly_initialized_no_checkpoint"
     else:
-        if not args.revision or not re.fullmatch(r"[0-9a-f]{40}", args.revision):
-            raise ValueError("Real checkpoint requires --revision with a fixed commit SHA")
-        tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision,
-                                                  trust_remote_code=False)
+        snapshot = resolve_model_snapshot(args.model, args.revision)
+        tokenizer = AutoTokenizer.from_pretrained(
+            snapshot, local_files_only=True, trust_remote_code=False)
         model = AutoModelForCausalLM.from_pretrained(
-            args.model, revision=args.revision, dtype=dtype,
+            snapshot, local_files_only=True, dtype=dtype,
             attn_implementation="eager", trust_remote_code=False)
         model.to(device)
         try:
@@ -100,6 +123,13 @@ def metadata(model, args, revision, device, dtype):
         "hidden_size": model.config.hidden_size,
         "seed": args.seed, "decode_steps": args.decode_steps,
         "tap": args.tap,
+        "routing": getattr(args, "routing", "layerwise"),
+        "head_architecture": HEAD_ARCHITECTURES[getattr(args, "routing", "layerwise")],
+        "kv_mode": getattr(args, "kv_mode", "eager"),
+        "lazy_reconstruction": "per_position_reference",
+        "input_features": ("first_attention_tap + current_pre_layer_hidden"
+                           if getattr(args, "routing", "layerwise") == "layerwise"
+                           else "first_attention_tap_only"),
         "method": "correctness reference: Python mask branching / no compile",
     }
 
@@ -145,23 +175,31 @@ def sync(device):
 
 
 def run_fixed(model, prompt, tokens, masks=None, mode="eager",
-              head_probe=False, tap="post_residual", measure=False):
-    """Native path when masks is None; routed path otherwise. Same model weights."""
+              head_probe=False, tap="post_residual", measure=False,
+              routing="layerwise", head=None, deterministic=True):
+    """Replay identical tokens with native, forced-mask, or head-selected routing.
+
+    With neither masks nor head this is the native path. A supplied head makes
+    decisions from the actual evolving hidden states; forced masks override
+    decisions and optionally evaluate the head as a cost/activation probe.
+    """
+    if masks is not None and len(masks) != len(tokens):
+        raise ValueError("One complete mask is required for each replay token")
     cache = DynamicCache(config=model.config)
     router = None
-    head = None
     first_mlp_calls = [0]
     def mlp_hook(module, args, output):
         first_mlp_calls[0] += 1
     mlp_handle = model.model.layers[0].mlp.register_forward_hook(mlp_hook)
-    if masks is not None:
-        if head_probe:
-            head = LinearMaskHead(model.config.hidden_size,
-                                  len(model.model.layers)).to(
+    if masks is not None or head is not None:
+        if head_probe and head is None:
+            head = make_mask_head(model.config.hidden_size,
+                                 len(model.model.layers), routing=routing).to(
                 device=prompt.device, dtype=torch.float32)
             for p in head.parameters():
                 p.requires_grad_(False)
-        router = Qwen3ReferenceRouter(model, head=head, mode=mode, tap=tap)
+        router = Qwen3ReferenceRouter(model, head=head, mode=mode, tap=tap,
+                                     routing=routing, deterministic=deterministic)
     try:
         with torch.no_grad():
             # Prefill all layers once. Do NOT route during prefill.
@@ -180,7 +218,8 @@ def run_fixed(model, prompt, tokens, masks=None, mode="eager",
             else:
                 outs = []
                 with router:
-                    for token, mask in zip(tokens, masks):
+                    for token, mask in zip(tokens, masks if masks is not None
+                                           else [None] * len(tokens)):
                         router.begin_decode(mask)
                         out = model(input_ids=torch.tensor([[token]], device=prompt.device),
                                     past_key_values=cache, use_cache=True, logits_to_keep=1)
@@ -205,16 +244,20 @@ def verify(model, prompt, revision, device, dtype, args):
     native, nstats = run_fixed(model, prompt, tokens)
     all_masks = [[1] * nmid for _ in tokens]
     all_on, astats = run_fixed(
-        model, prompt, tokens, all_masks, head_probe=True, tap=args.tap)
+        model, prompt, tokens, all_masks, head_probe=True, tap=args.tap,
+        routing=args.routing)
+    expected_calls = len(tokens) * (nmid if args.routing == "layerwise" else 1)
     full_delta = float((native - all_on).abs().max())
     all_on_pass = (full_delta <= tol and astats["first_attention_calls"] == len(tokens)
-                   and astats["head_probe_calls"] == len(tokens)
+                   and astats["head_probe_calls"] == expected_calls
                    and astats["tap_reads"] == len(tokens))
     mlp_pass = astats["first_block_mlp_invocations"] == len(tokens) + 1
     rows = []
     for name, masks in mask_cases(nmid, len(tokens)).items():
-        eager, es = run_fixed(model, prompt, tokens, masks, mode="eager", tap=args.tap)
-        lazy, ls = run_fixed(model, prompt, tokens, masks, mode="lazy", tap=args.tap)
+        eager, es = run_fixed(model, prompt, tokens, masks, mode="eager", tap=args.tap,
+                             routing=args.routing)
+        lazy, ls = run_fixed(model, prompt, tokens, masks, mode="lazy", tap=args.tap,
+                            routing=args.routing)
         diff = float((eager - lazy).abs().max())
         # Under exact full-context cache semantics, every deferred position
         # before the last ON must be reconstructed; after it may remain pending.
@@ -229,8 +272,21 @@ def verify(model, prompt, revision, device, dtype, args):
                      "lazy_reconstructed": ls.get("lazy_reconstructed_positions", 0),
                      "lazy_pending_at_end": actual_pending,
                      "expected_pending": missing})
+    # Exercise actual feature-conditioned decisions too. These randomly
+    # initialized weights test execution semantics, not a learned quality gain.
+    head = make_mask_head(model.config.hidden_size, len(model.model.layers),
+                          routing=args.routing).to(device=device, dtype=torch.float32)
+    pe, pes = run_fixed(model, prompt, tokens, head=head, mode="eager",
+                        tap=args.tap, routing=args.routing)
+    pl, pls = run_fixed(model, prompt, tokens, head=head, mode="lazy",
+                        tap=args.tap, routing=args.routing)
+    pdiff = float((pe - pl).abs().max())
+    policy_pass = (pdiff <= tol and pes["executed_masks"] == pls["executed_masks"]
+                   and pes["head_policy_calls"] == expected_calls
+                   and pls["head_policy_calls"] == expected_calls)
     result = {
-        "status": "PASS" if all_on_pass and mlp_pass and all(x["pass"] for x in rows)
+        "status": "PASS" if all_on_pass and mlp_pass and policy_pass
+                  and all(x["pass"] for x in rows)
                   else "FAIL",
         "environment": metadata(model, args, revision, device, dtype),
         "native_vs_masked_all_on": {"pass": all_on_pass,
@@ -240,6 +296,14 @@ def verify(model, prompt, revision, device, dtype, args):
                                     "head_probe_calls": astats.get("head_probe_calls", 0)},
         "first_layer_mlp_pass": mlp_pass,
         "eager_vs_lazy_fixed_replay": rows,
+        "feature_selected_eager_vs_lazy": {
+            "pass": policy_pass, "max_abs_logit_diff": pdiff,
+            "masks_match": pes["executed_masks"] == pls["executed_masks"],
+            "head_policy_calls": pes["head_policy_calls"],
+            "expected_head_calls": expected_calls,
+            "executed_masks": pes["executed_masks"],
+            "head_status": "randomly_initialized_execution_check_only",
+        },
         "tolerance": tol,
         "claim_scope": "numeric replay correctness only: NOT accuracy or GPU speed",
     }
@@ -263,11 +327,12 @@ def benchmark(model, prompt, revision, device, dtype, args):
     ]:
         for _ in range(args.warmup):
             run_fixed(model, prompt, tokens, masks, mode=mode, tap=args.tap,
-                      head_probe=masks is not None, measure=True)
+                      head_probe=masks is not None, measure=True, routing=args.routing)
         times = []
         for _ in range(args.repeat):
             _, stats = run_fixed(model, prompt, tokens, masks, mode=mode,
-                                 tap=args.tap, measure=True, head_probe=masks is not None)
+                                 tap=args.tap, measure=True, head_probe=masks is not None,
+                                 routing=args.routing)
             times.append(stats["decode_wall_seconds"])
         result_rows.append({
             "mode": label, "median_s": statistics.median(times),
@@ -286,15 +351,12 @@ def normalize(s):
     return " ".join(str(s).strip().lower().split())
 
 
-def rollout(model, tokenizer, prompt, target, head, args, device):
-    # Each rollout executes frozen Qwen3 autoregressively with sampled LAYER
-    # masks, not a teacher-forced search for a fixed layer subset.
-    input_ids = tokenizer.apply_chat_template(
-        [{"role": "user", "content": prompt}], tokenize=True,
-        add_generation_prompt=True, enable_thinking=False, return_tensors="pt").to(device)
+def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
+    """Autoregressive frozen-backbone generation with sampled routing actions."""
     cache = DynamicCache(config=model.config)
     controller = Qwen3ReferenceRouter(
-        model, head=head, mode="eager", tap=args.tap, exploration=args.exploration)
+        model, head=head, mode=args.kv_mode, tap=args.tap,
+        exploration=args.exploration, routing=args.routing)
     ids = []
     with torch.no_grad():
         initial = model(input_ids=input_ids, past_key_values=cache,
@@ -303,7 +365,7 @@ def rollout(model, tokenizer, prompt, target, head, args, device):
         ids.append(token)
         with controller:
             for _ in range(args.max_new_tokens - 1):
-                if token == tokenizer.eos_token_id:
+                if token == eos_token_id:
                     break
                 controller.begin_decode()
                 output = model(input_ids=torch.tensor([[token]], device=device),
@@ -311,6 +373,17 @@ def rollout(model, tokenizer, prompt, target, head, args, device):
                 controller.end_decode()
                 token = int(output.logits[0, -1].argmax())
                 ids.append(token)
+    return ids, controller
+
+
+def rollout(model, tokenizer, prompt, target, head, args, device):
+    # Each rollout executes frozen Qwen3 autoregressively with sampled LAYER
+    # decisions, not a teacher-forced search for a fixed layer subset.
+    input_ids = tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}], tokenize=True,
+        add_generation_prompt=True, enable_thinking=False, return_tensors="pt").to(device)
+    ids, controller = routed_generate(model, input_ids, head, args, device,
+                                      eos_token_id=tokenizer.eos_token_id)
     generated = tokenizer.decode(ids, skip_special_tokens=True)
     exact = float(normalize(generated) == normalize(target))
     # Partial similarity is an auxiliary TRAINING proxy, not task accuracy.
@@ -327,6 +400,74 @@ def rollout(model, tokenizer, prompt, target, head, args, device):
             "generated": generated, "mask": controller.masks}
 
 
+def rloo_loss(group):
+    """Full-trajectory score-function loss with leave-one-out baselines."""
+    if len(group) < 2:
+        raise ValueError("RLOO needs at least two independent routed rollouts")
+    rewards = [g["reward"] for g in group]
+    return torch.stack([
+        -g["logp"] * (g["reward"] -
+                      sum(rewards[j] for j in range(len(group)) if j != n) /
+                      (len(group) - 1))
+        for n, g in enumerate(group)
+    ]).mean()
+
+
+def head_checkpoint(head, model, args, revision, **extra):
+    """Versioned head-only payload; old/global weights cannot masquerade as new."""
+    return {
+        "checkpoint_schema_version": 2,
+        "head_architecture": head.architecture, "routing": head.routing,
+        "hidden_size": model.config.hidden_size,
+        "num_layers": len(model.model.layers), "tap": args.tap,
+        "model_id": args.model, "model_revision": revision,
+        "head_state_dict": head.state_dict(),
+        "training_kv_mode": args.kv_mode,
+        **extra,
+    }
+
+
+def load_head_checkpoint(checkpoint, model, model_id, revision, tap, routing, device):
+    """Load only the explicitly requested architecture and model/tap pairing.
+
+    Pre-migration checkpoints have no architecture tag. They are usable only
+    when the caller explicitly selects the early_global historical baseline.
+    """
+    required = ("head_state_dict", "model_id", "model_revision", "tap", "num_layers")
+    for key in required:
+        if key not in checkpoint:
+            raise ValueError("Invalid head checkpoint: missing " + key)
+    if (checkpoint["model_id"] != model_id
+            or checkpoint["model_revision"] != revision
+            or checkpoint["tap"] != tap
+            or checkpoint["num_layers"] != len(model.model.layers)):
+        raise ValueError("Head checkpoint/model revision/tap mismatch")
+    untagged = not any(k in checkpoint for k in (
+        "head_architecture", "routing", "checkpoint_schema_version", "hidden_size"))
+    if untagged:
+        if routing != "early_global":
+            raise ValueError("Legacy untagged checkpoint requires --routing early_global; "
+                             "it is not a layerwise checkpoint")
+    elif (checkpoint.get("checkpoint_schema_version") != 2
+          or checkpoint.get("head_architecture") != HEAD_ARCHITECTURES[routing]
+          or checkpoint.get("routing") != routing
+          or checkpoint.get("hidden_size") != model.config.hidden_size):
+        raise ValueError("Head architecture/routing/hidden-size mismatch")
+    head = make_mask_head(model.config.hidden_size, len(model.model.layers),
+                          routing=routing).to(device=device, dtype=torch.float32)
+    head.load_state_dict(checkpoint["head_state_dict"], strict=True)
+    return head
+
+
+def write_head_checkpoint(path, payload):
+    path = Path(path)
+    if path.exists():
+        raise FileExistsError(f"Refusing to overwrite checkpoint {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        torch.save(payload, stream)
+
+
 def train(model, tokenizer, revision, device, dtype, args):
     if tokenizer is None:
         raise ValueError("Training requires a real checkpoint and tokenizer")
@@ -336,8 +477,10 @@ def train(model, tokenizer, revision, device, dtype, args):
         raise ValueError("RLOO needs >=2 independent rollouts per prompt")
     if args.max_new_tokens < 2:
         raise ValueError("Need >=2 generated tokens for decode routing")
-    if args.epochs < 1 or not 0.5 < args.initial_on < 1.0:
-        raise ValueError("epochs>=1 and 0.5<initial-on<1 required")
+    if args.epochs < 1 or not 0.0 < args.initial_on < 1.0:
+        raise ValueError("epochs>=1 and 0<initial-on<1 required")
+    if Path(args.checkpoint).exists():
+        raise FileExistsError(f"Refusing to overwrite checkpoint {args.checkpoint}")
     data_bytes = Path(args.dataset).read_bytes()
     examples = [json.loads(line) for line in data_bytes.decode('utf-8').splitlines()
                 if line.strip()]
@@ -346,12 +489,10 @@ def train(model, tokenizer, revision, device, dtype, args):
     for row in examples:
         if "prompt" not in row or "answer" not in row:
             raise ValueError("Each JSONL row must have prompt and answer")
-    head = LinearMaskHead(model.config.hidden_size, len(model.model.layers)).to(
+    head = make_mask_head(model.config.hidden_size, len(model.model.layers),
+                          routing=args.routing).to(
         device=device, dtype=torch.float32)
-    # Start close to all-ON without changing the exploration distribution.
-    with torch.no_grad():
-        head.linear.weight.zero_()
-        head.linear.bias.fill_(math.log(args.initial_on / (1.0 - args.initial_on)))
+    initialize_mask_head(head, args.initial_on)
     optim = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.0)
     records = []
     updates = 0
@@ -371,13 +512,7 @@ def train(model, tokenizer, revision, device, dtype, args):
                 records.append({"epoch": epoch, "sample": idx,
                                 "skipped": "no task-quality discrimination"})
                 continue
-            rewards = [g["reward"] for g in group]
-            losses = []
-            for n, g in enumerate(group):
-                baseline = sum(rewards[j] for j in range(len(group)) if j != n) / (len(group) - 1)
-                advantage = g["reward"] - baseline
-                losses.append(-g["logp"] * advantage)
-            loss = torch.stack(losses).mean()
+            loss = rloo_loss(group)
             optim.zero_grad(set_to_none=True)
             loss.backward()
             grad_norm = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0).detach().cpu())
@@ -400,30 +535,122 @@ def train(model, tokenizer, revision, device, dtype, args):
     result = {"environment": metadata(model, args, revision, device, dtype),
               "status": "TRAINED_NOT_VALIDATED" if updates and changed else "NO_EFFECTIVE_UPDATE",
               "updates": updates, "head_changed": changed, "records": records,
+              "training_options": {key: getattr(args, key) for key in (
+                  "epochs", "rollouts", "max_new_tokens", "lr", "exploration",
+                  "initial_on", "cost_weight", "allow_cost_only")},
+              "trainable_parameters": sum(p.numel() for p in head.parameters()),
               "dataset_sha256": hashlib.sha256(data_bytes).hexdigest(),
               "initial_on_before_exploration": args.initial_on,
               "quality_gate_heuristic": not args.allow_cost_only,
+              "reward_definition": "0.8 * exact + 0.2 * string_similarity - cost_weight * active_middle_fraction",
+              "cost_measure": "executed_middle_fraction_proxy_not_measured_GPU_cost",
               "no_speed_or_quality_claim": True}
     if not updates or not changed:
         save_json(args.output, result)
         raise SystemExit(3)
-    checkpoint = Path(args.checkpoint)
-    if checkpoint.exists():
-        raise FileExistsError(f"Refusing to overwrite checkpoint {checkpoint}")
-    checkpoint.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"head_state_dict": head.state_dict(),
-                "num_layers": len(model.model.layers), "tap": args.tap,
-                "model_id": args.model, "model_revision": revision,
-                "training": "synthetic arithmetic debug dataset / on-policy mask RLOO",
-                "seed": args.seed, "epoch_count": args.epochs,
-                "updates": updates, "dataset_sha256": result["dataset_sha256"]}, checkpoint)
-    result["checkpoint"] = str(checkpoint)
+    write_head_checkpoint(args.checkpoint, head_checkpoint(
+        head, model, args, revision,
+        training="on-policy routing RLOO / supplied JSONL task data",
+        seed=args.seed, epoch_count=args.epochs, updates=updates,
+        training_options=result["training_options"],
+        dataset_sha256=result["dataset_sha256"]))
+    result["checkpoint"] = str(args.checkpoint)
     save_json(args.output, result)
+
+
+def smoke_train(model, prompt, revision, device, dtype, args):
+    """Offline plumbing check using an explicitly artificial mask-cost reward.
+
+    This uses a random tiny Qwen3, the real autoregressive routing path and the
+    same RLOO loss as train(). It is not a language-quality experiment.
+    """
+    if args.model != "synthetic":
+        raise ValueError("smoke-train is restricted to the random synthetic model")
+    if args.rollouts < 2 or args.max_new_tokens < 2:
+        raise ValueError("smoke-train needs >=2 rollouts and >=2 generated tokens")
+    if Path(args.checkpoint).exists():
+        raise FileExistsError(f"Refusing to overwrite checkpoint {args.checkpoint}")
+    head = make_mask_head(model.config.hidden_size, len(model.model.layers),
+                          routing=args.routing).to(device=device, dtype=torch.float32)
+    initialize_mask_head(head, 0.5)
+    original_head = {k: v.detach().clone() for k, v in head.state_dict().items()}
+    original_model = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    optim = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.0)
+    records = []
+    for update in range(2):
+        group = []
+        for _ in range(args.rollouts):
+            ids, controller = routed_generate(model, prompt, head, args, device)
+            if not controller.log_probs:
+                raise RuntimeError("Synthetic generation produced no routed decisions")
+            active = sum(sum(row) for row in controller.masks)
+            total = len(controller.masks) * controller.n_middle
+            group.append({"reward": -active / total,
+                          "logp": torch.stack(controller.log_probs).sum(),
+                          "mask": controller.masks, "generated_ids": ids})
+        loss = rloo_loss(group)
+        optim.zero_grad(set_to_none=True)
+        loss.backward()
+        gradients = [p.grad for p in head.parameters()]
+        if any(g is None or not torch.isfinite(g).all() for g in gradients):
+            raise RuntimeError("Synthetic RLOO did not produce finite gradients for every head")
+        grad_norm = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0))
+        if not math.isfinite(grad_norm) or grad_norm == 0:
+            raise RuntimeError("Synthetic RLOO update has no effective finite gradient")
+        optim.step()
+        records.append({"update": update + 1, "loss": float(loss.detach()),
+                        "gradient_norm": grad_norm,
+                        "rollouts": [{k: v for k, v in g.items() if k != "logp"}
+                                     for g in group]})
+    changed = any(not torch.equal(v, original_head[k]) for k, v in head.state_dict().items())
+    backbone_unchanged = (all(torch.equal(v, original_model[k])
+                              for k, v in model.state_dict().items())
+                          and all(p.grad is None and not p.requires_grad
+                                  for p in model.parameters()))
+    if args.routing == "layerwise":
+        per_head_changed = [any(not torch.equal(v, original_head[f"heads.{i}.{k}"])
+                                for k, v in layer.state_dict().items())
+                            for i, layer in enumerate(head.heads)]
+    else:
+        per_head_changed = [changed]
+    if not (changed and backbone_unchanged and all(per_head_changed)):
+        raise RuntimeError("Synthetic update/frozen-backbone invariant failed")
+    payload = head_checkpoint(
+        head, model, args, revision, training="synthetic_mask_cost_only_structural_smoke",
+        updates=len(records), seed=args.seed)
+    write_head_checkpoint(args.checkpoint, payload)
+    restored = load_head_checkpoint(
+        torch.load(args.checkpoint, map_location="cpu", weights_only=True),
+        model, args.model, revision, args.tap, args.routing, device)
+    tokens = replay_tokens(model, prompt, args.decode_steps)
+    before, bs = run_fixed(model, prompt, tokens, head=head, tap=args.tap,
+                           mode=args.kv_mode, routing=args.routing)
+    after, afs = run_fixed(model, prompt, tokens, head=restored, tap=args.tap,
+                           mode=args.kv_mode, routing=args.routing)
+    difference = float((before - after).abs().max())
+    if difference != 0 or bs["executed_masks"] != afs["executed_masks"]:
+        raise RuntimeError("Head checkpoint roundtrip changed routed execution")
+    result = {
+        "status": "PASS_STRUCTURAL_TRAINING_ONLY",
+        "environment": metadata(model, args, revision, device, dtype),
+        "updates": len(records), "head_changed": changed,
+        "per_head_changed": per_head_changed,
+        "frozen_backbone_unchanged": backbone_unchanged,
+        "checkpoint_roundtrip_max_abs_logits": difference,
+        "checkpoint_roundtrip_masks_match": True,
+        "checkpoint": str(args.checkpoint),
+        "trainable_parameters": sum(p.numel() for p in head.parameters()),
+        "reward_definition": "negative active-layer fraction; artificial wiring check only",
+        "records": records,
+        "claim_scope": "Random tiny Qwen3; verifies optimizer/gradients/checkpoint execution, not quality or speed",
+    }
+    save_json(args.output, result)
+    return result
 
 
 def make_parser():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["verify", "bench", "train"])
+    p.add_argument("command", choices=["verify", "bench", "train", "smoke-train"])
     p.add_argument("--model", default="synthetic",
                    help="synthetic or Qwen/Qwen3-0.6B")
     p.add_argument("--revision", help="REQUIRED immutable commit SHA for real model")
@@ -432,6 +659,10 @@ def make_parser():
                    choices=["auto", "float32", "bfloat16", "float16"])
     p.add_argument("--tap", default="post_residual",
                    choices=["pre_residual", "post_residual"])
+    p.add_argument("--routing", choices=ROUTING_MODES, default="layerwise",
+                   help="layerwise: first tap + current layer input; early_global: historical baseline")
+    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager",
+                   help="KV handling during training/evaluation; verify compares both modes")
     p.add_argument("--prompt", default="Reply with one integer only. What is 3 + 4?")
     p.add_argument("--decode-steps", type=int, default=6)
     p.add_argument("--seed", type=int, default=20261125)
@@ -467,6 +698,8 @@ def main():
         verify(model, prompt, rev, device, dtype, args)
     elif args.command == "bench":
         benchmark(model, prompt, rev, device, dtype, args)
+    elif args.command == "smoke-train":
+        smoke_train(model, prompt, rev, device, dtype, args)
     else:
         train(model, tok, rev, device, dtype, args)
 

@@ -1,0 +1,35 @@
+# Corrected layerwise routing readiness run, 2026-12-02.
+# Linux x86_64 / Python 3.12.16 / torch 2.8.0+cpu / transformers 4.57.3.
+# Install CPU PyTorch 2.8.0 first, then pip install -c this file -e '.[test]'.
+# This is an observed CPU environment; do not apply it to CUDA installations.
+accelerate==1.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+filelock==4.2.4
+fsspec==2026.9.0
+hf-xet==1.8.0
+huggingface-hub==0.36.2
+idna==3.20
+iniconfig==2.3.1
+jinja2==3.1.6
+markupsafe==3.0.3
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.5
+packaging==26.4
+pluggy==1.7.0
+psutil==7.2.2
+pygments==2.21.0
+pytest==9.2.0
+pyyaml==6.0.4
+regex==2026.11.30
+requests==2.34.2
+safetensors==0.8.0
+setuptools==78.1.0
+sympy==1.14.0
+tokenizers==0.22.2
+torch==2.8.0+cpu
+tqdm==4.70.1
+transformers==4.57.3
+typing-extensions==4.16.0
+urllib3==2.8.0

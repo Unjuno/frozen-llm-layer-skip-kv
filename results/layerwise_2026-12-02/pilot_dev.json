@@ -1,0 +1,191 @@
+{
+  "status": "DEV_SMOKE_NOT_SCIENTIFIC_BENCHMARK",
+  "environment": {
+    "datetime_utc": "2026-12-02T01:06:35.593840+00:00",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_threads": 1,
+    "cuda_version": null,
+    "transformers": "4.57.3",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "dtype": "torch.float32",
+    "device": "cpu",
+    "gpu_name": null,
+    "attention_backend": "eager",
+    "batch": 1,
+    "num_layers": 28,
+    "hidden_size": 1024,
+    "seed": 20261125,
+    "decode_steps": 16,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "head_architecture": "layerwise_pre_state_v1",
+    "kv_mode": "eager",
+    "lazy_reconstruction": "per_position_reference",
+    "input_features": "first_attention_tap + current_pre_layer_hidden",
+    "method": "correctness reference: Python mask branching / no compile"
+  },
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "tap": "post_residual",
+  "routing": "layerwise",
+  "head_architecture": "layerwise_pre_state_v1",
+  "kv_mode": "eager",
+  "dataset_sha256": "22c408ff2916384d650567047cefeb85e2a8dd41ebd0d026c37c3a38a441f436",
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "examples": 4,
+  "modes": {
+    "native": {
+      "exact_accuracy": 0.0,
+      "median_decode_wall_s": 2.521224380000149,
+      "mean_active_middle": 1.0
+    },
+    "every_other": {
+      "exact_accuracy": 0.0,
+      "median_decode_wall_s": 1.8378502874998048,
+      "mean_active_middle": 0.5
+    },
+    "every_fourth": {
+      "exact_accuracy": 0.0,
+      "median_decode_wall_s": 1.5423641720003616,
+      "mean_active_middle": 0.2692307692307692
+    },
+    "learned": {
+      "exact_accuracy": 0.0,
+      "median_decode_wall_s": 2.6596269765000216,
+      "mean_active_middle": 1.0
+    }
+  },
+  "per_example": [
+    {
+      "prompt": "Return exactly three integer answers separated by single spaces, in this order: 12 + 4; 23 - 5; 7 + 14. No explanation.",
+      "expected": "16 18 21",
+      "modes": {
+        "native": {
+          "generated": "12 + 4  \n23 - 5  \n7 + 1",
+          "exact": 0,
+          "decode_wall_s": 2.844280598000296,
+          "mean_active_middle": 1.0
+        },
+        "every_other": {
+          "generated": "120: 1221100 (:; ",
+          "exact": 0,
+          "decode_wall_s": 1.991930549999779,
+          "mean_active_middle": 0.5
+        },
+        "every_fourth": {
+          "generated": "128说的是122 altogetheritemap0 software",
+          "exact": 0,
+          "decode_wall_s": 1.6396936170003755,
+          "mean_active_middle": 0.2692307692307692
+        },
+        "learned": {
+          "generated": "12 + 4  \n23 - 5  \n7 + 1",
+          "exact": 0,
+          "decode_wall_s": 2.842396627999733,
+          "mean_active_middle": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Return exactly three integer answers separated by single spaces, in this order: 18 - 9; 5 + 14; 22 - 8. No explanation.",
+      "expected": "9 19 14",
+      "modes": {
+        "native": {
+          "generated": "18 9 5 14 22 8",
+          "exact": 0,
+          "decode_wall_s": 2.38463819000026,
+          "mean_active_middle": 1.0
+        },
+        "every_other": {
+          "generated": "15.theses:\n\nactly threeints and   \nPevse",
+          "exact": 0,
+          "decode_wall_s": 1.8178237809997881,
+          "mean_active_middle": 0.5
+        },
+        "every_fourth": {
+          "generated": "188uplicated<style (ílying'],'engerselli khóa quý ",
+          "exact": 0,
+          "decode_wall_s": 1.4452713589998893,
+          "mean_active_middle": 0.2692307692307692
+        },
+        "learned": {
+          "generated": "18 9 5 14 22 8",
+          "exact": 0,
+          "decode_wall_s": 2.621593242000017,
+          "mean_active_middle": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Return exactly three integer answers separated by single spaces, in this order: 15 + 9; 31 - 6; 8 + 13. No explanation.",
+      "expected": "24 25 21",
+      "modes": {
+        "native": {
+          "generated": "15 + 9 = 24  \n31 - 6 =",
+          "exact": 0,
+          "decode_wall_s": 2.657810570000038,
+          "mean_active_middle": 1.0
+        },
+        "every_other": {
+          "generated": "15 + 1546; 9 and 15;",
+          "exact": 0,
+          "decode_wall_s": 1.8439243419998093,
+          "mean_active_middle": 0.5
+        },
+        "every_fourth": {
+          "generated": "166_9lemen least o作者本人1(y",
+          "exact": 0,
+          "decode_wall_s": 1.576493763000144,
+          "mean_active_middle": 0.2692307692307692
+        },
+        "learned": {
+          "generated": "15 + 9 = 24  \n31 - 6 =",
+          "exact": 0,
+          "decode_wall_s": 2.697660711000026,
+          "mean_active_middle": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Return exactly three integer answers separated by single spaces, in this order: 17 - 3; 9 + 12; 28 - 11. No explanation.",
+      "expected": "14 21 17",
+      "modes": {
+        "native": {
+          "generated": "17 9 28",
+          "exact": 0,
+          "decode_wall_s": 1.1823880989995814,
+          "mean_active_middle": 1.0
+        },
+        "every_other": {
+          "generated": "17 199 and 123 to make the exactly rest",
+          "exact": 0,
+          "decode_wall_s": 1.8317762329998004,
+          "mean_active_middle": 0.5
+        },
+        "every_fourth": {
+          "generated": "17 −8 -%, **ündig/sp (/ #: saidbeeld at",
+          "exact": 0,
+          "decode_wall_s": 1.508234581000579,
+          "mean_active_middle": 0.2692307692307692
+        },
+        "learned": {
+          "generated": "17 9 28",
+          "exact": 0,
+          "decode_wall_s": 1.2515911669997877,
+          "mean_active_middle": 1.0
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Supplied JSONL dev set; this runner does not establish benchmark validity",
+    "every_other/every_fourth are not the best fixed masks",
+    "Python reference dispatcher; batch=1; cache mode recorded explicitly",
+    "Decode wall time includes CPU synchronization and varies by answer length",
+    "No statistical power or quality noninferiority conclusion"
+  ]
+}

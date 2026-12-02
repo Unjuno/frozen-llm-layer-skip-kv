@@ -1,0 +1,244 @@
+{
+  "architecture": "layerwise_pre_state_v1",
+  "num_heads": 26,
+  "all_heads_updated": true,
+  "all_first_features_updated": true,
+  "all_current_features_updated": true,
+  "all_parameters_finite": true,
+  "per_head": [
+    {
+      "middle_index": 0,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 1,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 2,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 3,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 4,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 5,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 6,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 7,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 8,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 9,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 10,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 11,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 12,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 13,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 14,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 15,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 16,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 17,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 18,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 19,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 20,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 21,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 22,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 23,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 24,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    },
+    {
+      "middle_index": 25,
+      "weight_nonzero": true,
+      "first_feature_nonzero": true,
+      "current_feature_nonzero": true,
+      "bias_changed": true,
+      "weights_finite": true,
+      "bias_finite": true
+    }
+  ]
+}

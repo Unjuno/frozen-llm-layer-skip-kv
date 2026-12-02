@@ -5,6 +5,7 @@ on identical *prompts*. They generate their own outputs, unlike fixed-token
 KV correctness replay. The supplied debug dev set is NOT a scientific test.
 """
 import argparse
+import hashlib
 import json
 import statistics
 import time
@@ -13,11 +14,17 @@ from pathlib import Path
 import torch
 from transformers import DynamicCache
 
-from frozen_skip.qwen3_reference import LinearMaskHead, Qwen3ReferenceRouter
-from run import default_device, default_dtype, load_model, normalize, save_json
+from frozen_skip.qwen3_reference import Qwen3ReferenceRouter
+if __package__:
+    from .run import (ROUTING_MODES, load_head_checkpoint, load_model,
+                      metadata, normalize, save_json)
+else:
+    from run import (ROUTING_MODES, load_head_checkpoint, load_model,
+                     metadata, normalize, save_json)
 
 
-def generate(model, tokenizer, prompt, mode, head, max_tokens, tap, device):
+def generate(model, tokenizer, prompt, mode, head, max_tokens, tap, device,
+             routing="layerwise", kv_mode="eager"):
     ids = tokenizer.apply_chat_template(
         [{"role": "user", "content": prompt}],
         tokenize=True, add_generation_prompt=True, enable_thinking=False,
@@ -27,8 +34,8 @@ def generate(model, tokenizer, prompt, mode, head, max_tokens, tap, device):
     nmid = len(model.model.layers) - 2
     if mode != "native":
         controller = Qwen3ReferenceRouter(model, head=head if mode == "learned" else None,
-                                           mode="eager", tap=tap, exploration=0.0,
-                                           deterministic=True)
+                                           mode=kv_mode, tap=tap, exploration=0.0,
+                                           routing=routing, deterministic=True)
     generated = []
     with torch.no_grad():
         prefill = model(input_ids=ids, past_key_values=cache,
@@ -81,14 +88,16 @@ def main():
     p.add_argument("--dtype", default="auto", choices=["auto", "float32", "bfloat16", "float16"])
     p.add_argument("--tap", default="post_residual",
                    choices=["pre_residual", "post_residual"])
+    p.add_argument("--routing", choices=ROUTING_MODES, default="layerwise")
+    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager")
     p.add_argument("--max-new-tokens", type=int, default=16)
     p.add_argument("--seed", type=int, default=20261125)
-    p.add_argument("--output", default="results/qwen3_pilot_dev.json")
+    p.add_argument("--output", default=None)
     args = p.parse_args()
     if args.revision in {"main", "master"} or len(args.revision) < 10:
         p.error("Real pretrained checkpoint needs an immutable commit SHA")
-    device = default_device(args.device)
-    dtype = default_dtype(args.dtype, device)
+    if args.max_new_tokens < 2:
+        p.error("max-new-tokens must be >=2 to evaluate routed decode")
     # load_model needs these two run-specific fields even in evaluation.
     args.prompt = "Return only the integer answer."
     args.decode_steps = args.max_new_tokens
@@ -96,22 +105,16 @@ def main():
     if tokenizer is None:
         p.error("Evaluation requires a pretrained checkpoint")
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-    for key in ("model_id", "model_revision", "tap", "num_layers"):
-        if key not in checkpoint:
-            raise ValueError("Invalid head checkpoint: missing " + key)
-    if (checkpoint["model_id"] != args.model
-            or checkpoint["model_revision"] != revision
-            or checkpoint["tap"] != args.tap
-            or checkpoint["num_layers"] != len(model.model.layers)):
-        raise ValueError("Head checkpoint/model revision/tap mismatch")
-    head = LinearMaskHead(model.config.hidden_size, len(model.model.layers)).to(
-        device=device, dtype=torch.float32)
-    head.load_state_dict(checkpoint["head_state_dict"])
+    head = load_head_checkpoint(checkpoint, model, args.model, revision,
+                                args.tap, args.routing, device)
     head.eval()
     for q in head.parameters():
         q.requires_grad_(False)
-    examples = [json.loads(line) for line in Path(args.dataset).read_text().splitlines()
+    data_bytes = Path(args.dataset).read_bytes()
+    examples = [json.loads(line) for line in data_bytes.decode("utf-8").splitlines()
                 if line.strip()]
+    if not examples or any("prompt" not in row or "answer" not in row for row in examples):
+        raise ValueError("Evaluation dataset must contain prompt/answer JSONL rows")
     rows = []
     modes = ["native", "every_other", "every_fourth", "learned"]
     for item in examples:
@@ -119,7 +122,7 @@ def main():
         for mode in modes:
             text, seconds, rate = generate(
                 model, tokenizer, item["prompt"], mode, head, args.max_new_tokens,
-                args.tap, device)
+                args.tap, device, routing=args.routing, kv_mode=args.kv_mode)
             output["modes"][mode] = {
                 "generated": text, "exact": int(normalize(text) == normalize(item["answer"])),
                 "decode_wall_s": seconds, "mean_active_middle": rate}
@@ -134,13 +137,17 @@ def main():
                                                   for x in rows)}
     result = {
         "status": "DEV_SMOKE_NOT_SCIENTIFIC_BENCHMARK",
+        "environment": metadata(model, args, revision, device, dtype),
         "model": args.model, "revision": revision, "tap": args.tap,
+        "routing": args.routing, "head_architecture": head.architecture,
+        "kv_mode": args.kv_mode,
+        "dataset_sha256": hashlib.sha256(data_bytes).hexdigest(),
         "device": str(device), "dtype": str(dtype), "examples": len(rows),
         "modes": summaries, "per_example": rows,
         "limitations": [
-            "Tiny arithmetic dev set; no held-out publication benchmark",
+            "Supplied JSONL dev set; this runner does not establish benchmark validity",
             "every_other/every_fourth are not the best fixed masks",
-            "Python reference dispatcher; batch=1 and eager cache only",
+            "Python reference dispatcher; batch=1; cache mode recorded explicitly",
             "Decode wall time includes CPU synchronization and varies by answer length",
             "No statistical power or quality noninferiority conclusion"]
     }

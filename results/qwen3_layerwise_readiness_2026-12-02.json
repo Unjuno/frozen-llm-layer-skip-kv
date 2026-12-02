@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "date_jst": "2026-12-02",
+  "status": "CPU_EXPERIMENT_PIPELINE_READY_EFFICACY_UNPROVEN",
+  "architecture": {
+    "routing": "layerwise",
+    "head_architecture": "layerwise_pre_state_v1",
+    "head_inputs": [
+      "first_attention_tap",
+      "actual_current_pre_layer_hidden"
+    ],
+    "decision_timing": "immediately_before_each_intermediate_block",
+    "num_middle_heads": 26,
+    "trainable_parameters": 53274,
+    "frozen_backbone": true,
+    "first_and_last_blocks_always_on": true,
+    "lazy_reconstruction": "per_position_reference"
+  },
+  "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_threads": 1,
+    "visible_logical_cpus": 9,
+    "clock_fixed": false,
+    "cpu_mhz_single_observation_not_benchmark_clock": 2596.136,
+    "gpu_used": false,
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dtype": "float32",
+    "head_dtype": "float32",
+    "batch": 1,
+    "attention_backend": "eager",
+    "cache": "DynamicCache",
+    "compile": false,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "seed": 20261125,
+    "pretrained_tap": "post_residual",
+    "synthetic_taps": [
+      "pre_residual",
+      "post_residual"
+    ],
+    "verify_prompt_tokens": 26,
+    "verify_decode_tokens": 6,
+    "pilot_max_new_tokens": 16,
+    "pilot_train_examples": 8,
+    "pilot_dev_examples": 4,
+    "timing_claim_scope": "reference CPU wall timings archived only; no controlled speed comparison; synthetic smoke overlapped initial real verification"
+  },
+  "verification": {
+    "pytest_passed": 44,
+    "synthetic_taps_passed": true,
+    "synthetic_training_modes_passed": true,
+    "pretrained_verification_status": "PASS",
+    "native_all_on_max_abs_logits": 0.0,
+    "forced_eager_lazy_max_abs_logits": 0.0,
+    "policy_eager_lazy_max_abs_logits": 0.0,
+    "policy_masks_match": true,
+    "policy_calls_per_replay": 156,
+    "fp32_absolute_tolerance_unchanged": 0.0002
+  },
+  "pretrained_training": {
+    "status": "TRAINED_NOT_VALIDATED",
+    "updates": 8,
+    "rollouts": 32,
+    "head_changed": true,
+    "kv_mode": "eager",
+    "all_26_heads_updated": true,
+    "both_feature_weight_groups_updated_in_all_heads": true,
+    "all_head_parameters_finite": true,
+    "training_hyperparameters": {
+      "epochs": 1,
+      "rollouts": 4,
+      "max_new_tokens": 16,
+      "lr": 0.0001,
+      "exploration": 0.05,
+      "initial_on": 0.85,
+      "cost_weight": 0.02,
+      "allow_cost_only": false
+    },
+    "checkpoint_loaded_by_dev_evaluation": true,
+    "quality_and_cost_are_proxies": true
+  },
+  "development_evaluation": {
+    "status": "DEV_SMOKE_NOT_SCIENTIFIC_BENCHMARK",
+    "examples": 4,
+    "exact_correct_counts": {
+      "native": 0,
+      "every_other": 0,
+      "every_fourth": 0,
+      "learned": 0
+    },
+    "mean_active_middle": {
+      "native": 1.0,
+      "every_other": 0.5,
+      "every_fourth": 0.2692307692307692,
+      "learned": 1.0
+    },
+    "learned_outputs_equal_native": true,
+    "conclusion": "No observed quality improvement or learned inference skipping in this tiny default pilot. Native and learned are 0/4; this is not an efficacy benchmark."
+  },
+  "corrected_failures": [
+    {
+      "issue": "cached tokenizer attempted an unrelated Hub metadata request in offline mode",
+      "correction": "resolve immutable model snapshot first; load model and tokenizer locally",
+      "guard": "offline and online resolution regression; cached tokenizer loaded with network blocked"
+    },
+    {
+      "issue": "batched Lazy projection exceeded existing absolute tolerance in one fixed replay",
+      "observed_max_abs_logits": 0.000324249267578125,
+      "correction": "per-position reconstruction preserving Eager projection shapes on all devices",
+      "diagnostic_serial_max_abs_logits": 0.0,
+      "diagnostic_logits_compared": 911616,
+      "gate_relaxed": false,
+      "regression": "exact CPU logits/cache equality; old batched implementation fails negative control"
+    }
+  ],
+  "provenance": {
+    "base_commit": "1cf9e0dfb0dccfe4fb0b632d18b5b2d89b1e3702",
+    "runs_started_with_tracked_changes": true,
+    "source_hashes_in_each_manifest": true,
+    "source_differences_from_archived_manifests": {
+      "smoke": [],
+      "pilot": []
+    },
+    "note": "All recorded Python source hashes in the final smoke and pilot manifests match the final source files. Documentation and result publication followed the runs."
+  },
+  "evidence": {
+    "results/layerwise_2026-12-02/batching_diagnostic.json": {
+      "sha256": "129e0e16839111c3fef46ea689c5c07f89de361625c5c89c849cf32aa21bf17a",
+      "bytes": 66423
+    },
+    "results/layerwise_2026-12-02/failed_batched_verify.json": {
+      "sha256": "f0e2410e87599a0d155552e2a8482ddbec3ddb652ca80e560c31cd6f4d423b14",
+      "bytes": 5226
+    },
+    "results/layerwise_2026-12-02/pilot_bench.json": {
+      "sha256": "65fafeab6a167bcd7df5a3ce7df20b80d0fe6b4391a935e818e9dd4a42edbead",
+      "bytes": 2751
+    },
+    "results/layerwise_2026-12-02/pilot_dev.json": {
+      "sha256": "b1a8c2c976e05c7d7f66bf80220e6615231e8e68268dd955e6eb3cf46925f185",
+      "bytes": 6267
+    },
+    "results/layerwise_2026-12-02/pilot_head_parameter_audit.json": {
+      "sha256": "10d7b2d4f30e91cc998bd768083283ab13a916adb175b3a74a4c7d684f23c75c",
+      "bytes": 6170
+    },
+    "results/layerwise_2026-12-02/pilot_manifest.json": {
+      "sha256": "39680f425f11d3004f76e47450ab86a38f716187130b02feb3566e25f31a5a1e",
+      "bytes": 5851
+    },
+    "results/layerwise_2026-12-02/pilot_train.json": {
+      "sha256": "f5f92379c1759135bfa32ebce748777955215f3054321ed442feb41536c297d7",
+      "bytes": 229088
+    },
+    "results/layerwise_2026-12-02/pilot_verify_real.json": {
+      "sha256": "19ff03ee1561dae76a883731baa78fcefe16b728048ba98afb783a38d5d980e1",
+      "bytes": 5223
+    },
+    "results/layerwise_2026-12-02/pytest.log": {
+      "sha256": "e59f12cd9db0f59c4f340f19d7d087791cbc22934a48fa95f0a8749cf77431a9",
+      "bytes": 99
+    },
+    "results/layerwise_2026-12-02/smoke_bench_smoke.json": {
+      "sha256": "807240197a0ce6d41515d8669445b98fa5a7ee11738e6475c21f806d274ee186",
+      "bytes": 2373
+    },
+    "results/layerwise_2026-12-02/smoke_manifest.json": {
+      "sha256": "178f8e8974ad47b285d69cf175136d6580254f594beb324722a807ae8eb4e75d",
+      "bytes": 6246
+    },
+    "results/layerwise_2026-12-02/smoke_smoke_train_eager.json": {
+      "sha256": "94314a053ea17bc188b864634c23d78f072f50b9a156b5bcfa78e35aaf9555c4",
+      "bytes": 7060
+    },
+    "results/layerwise_2026-12-02/smoke_smoke_train_lazy.json": {
+      "sha256": "d8f5c87f8a54faa31ebb34c476c9192999bf43edfbbb934e4569dab144248d86",
+      "bytes": 7058
+    },
+    "results/layerwise_2026-12-02/smoke_verify_post_residual.json": {
+      "sha256": "806bfe4ef52751029bd90fc4670423c310fb9100005d569a7fd3b1087fd7341c",
+      "bytes": 3097
+    },
+    "results/layerwise_2026-12-02/smoke_verify_pre_residual.json": {
+      "sha256": "0b2a77183866926c5772a9cae2fb5dbef95cae56050d8f9ce12dbcaf9f36b169",
+      "bytes": 3096
+    }
+  },
+  "limitations": [
+    "No CUDA/BF16/FP16, multi-request batching, long-context, or production serving validation.",
+    "Lazy reference no longer performs multi-position GEMM reconstruction; separate projection microbenchmark remains.",
+    "No statistical efficacy or novelty conclusion; one seed and tiny bundled debug datasets.",
+    "Native exact score is 0/4 at this prompt/output-budget setting; calibrate task and output budget before quality studies.",
+    "Learned deterministic policy stayed all-on in development evaluation despite finite updates to all heads.",
+    "No combined uncertainty or coverage factor for quality/speed estimated."
+  ]
+}

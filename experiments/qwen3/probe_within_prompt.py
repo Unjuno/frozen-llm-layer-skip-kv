@@ -1,5 +1,7 @@
 """Within-prompt routing pilot: preservation of native next-token distributions.
 
+HISTORICAL FIRST-ONLY DIAGNOSTIC. This does not evaluate the corrected
+layerwise heads that also read each layer's actual pre-computation state.
 Pre-specified 24 prompts (8 train / 4 dev / 12 test), 6 native greedy decode
 positions, 8 candidate masks skipping exactly four middle blocks. All masks
 are drawn from the previous 12-mask pilot; the previous best fixed mask and

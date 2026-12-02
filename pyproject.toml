@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "frozen-llm-layer-skip-kv"
 version = "0.1.0"
-description = "Reference experiments for first-attention activation reuse and frozen Qwen3 tokenwise layer masking"
+description = "Frozen Qwen3 experiments with first-attention reuse and per-layer pre-state linear routing"
 requires-python = ">=3.10,<3.14"
 dependencies = [
     "torch>=2.3,<3",

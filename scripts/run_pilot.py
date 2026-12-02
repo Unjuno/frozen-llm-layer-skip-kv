@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -29,10 +30,21 @@ def main():
     p.add_argument("--revision", default=DEFAULT_REVISION)
     p.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default=None)
     p.add_argument("--tap", choices=["pre_residual", "post_residual"], default="post_residual")
+    p.add_argument("--routing", choices=["layerwise", "early_global"], default="layerwise")
+    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager")
     p.add_argument("--seed", type=int, default=20261125)
     p.add_argument("--decode-steps", type=int, default=6)
     p.add_argument("--run-dir", type=Path, default=None)
     p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--train-dataset", default="data/pilot/train_multistep.jsonl")
+    p.add_argument("--dev-dataset", default="data/pilot/dev_multistep.jsonl")
+    p.add_argument("--epochs", type=int, default=1)
+    p.add_argument("--rollouts", type=int, default=4)
+    p.add_argument("--max-new-tokens", type=int, default=16)
+    p.add_argument("--initial-on", type=float, default=0.85)
+    p.add_argument("--exploration", type=float, default=0.05)
+    p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--cost-weight", type=float, default=0.02)
     args = p.parse_args()
     if args.stage != "smoke" and args.device is None:
         p.error("real/pilot stages require explicit --device cpu or --device cuda")
@@ -40,6 +52,10 @@ def main():
         p.error("revision must be a full 40-character commit SHA")
     if args.decode_steps < 2 or args.threads < 1:
         p.error("decode-steps>=2 and threads>=1 required")
+    if args.epochs < 1 or args.rollouts < 2 or args.max_new_tokens < 2:
+        p.error("epochs>=1, rollouts>=2 and max-new-tokens>=2 required")
+    if not 0 < args.initial_on < 1 or not 0 <= args.exploration < 0.5 or args.lr <= 0:
+        p.error("Require 0<initial-on<1, 0<=exploration<0.5 and lr>0")
     device = args.device or "cpu"
     if args.stage == "smoke" and device != "cpu":
         p.error("smoke stage is CPU only")
@@ -51,6 +67,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, OMP_NUM_THREADS=str(args.threads),
                MKL_NUM_THREADS=str(args.threads), TOKENIZERS_PARALLELISM="false")
+    if args.stage == "smoke":
+        env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     try:
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
@@ -59,9 +77,18 @@ def main():
         sha, dirty = None, None
     manifest = {"status": "RUNNING", "stage": args.stage, "source_commit": sha,
                 "tracked_worktree_dirty": dirty, "device": device, "dtype": dtype,
-                "tap": args.tap, "seed": args.seed,
+                "tap": args.tap, "seed": args.seed, "routing": args.routing,
+                "kv_mode": args.kv_mode, "threads": args.threads,
                 "model_revision": args.revision if args.stage != "smoke" else None,
-                "started_utc": stamp, "commands": []}
+                "started_utc": stamp, "commands": [],
+                "training_options": {
+                    key: getattr(args, key) for key in (
+                        "train_dataset", "dev_dataset", "epochs", "rollouts",
+                        "max_new_tokens", "initial_on", "exploration", "lr", "cost_weight")},
+                "source_file_sha256": {
+                    str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                    for directory in ("src", "experiments", "scripts", "tests")
+                    for path in sorted((ROOT / directory).rglob("*.py"))}}
 
     def save():
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -81,15 +108,22 @@ def main():
             raise subprocess.CalledProcessError(proc.returncode, command)
 
     common = ["--device", device, "--dtype", dtype, "--seed", str(args.seed),
-              "--decode-steps", str(args.decode_steps)]
+              "--decode-steps", str(args.decode_steps), "--routing", args.routing]
     cli = [sys.executable, "experiments/qwen3/run.py"]
     try:
         if args.stage == "smoke":
-            step("pytest", [sys.executable, "-m", "pytest", "-q", "tests/test_qwen3_reference.py"])
+            step("pytest", [sys.executable, "-m", "pytest", "-q", "tests"])
             for tap in ("pre_residual", "post_residual"):
                 name = "verify_" + tap
                 step(name, cli + ["verify", "--model", "synthetic", "--tap", tap]
                      + common + ["--output", str(out / (name + ".json"))])
+            for kv_mode in ("eager", "lazy"):
+                name = "smoke_train_" + kv_mode
+                step(name, cli + ["smoke-train", "--model", "synthetic",
+                     "--tap", args.tap, "--kv-mode", kv_mode,
+                     "--max-new-tokens", str(args.decode_steps + 1),
+                     "--checkpoint", str(out / (name + ".pt")),
+                     "--output", str(out / (name + ".json"))] + common)
             step("bench_smoke", cli + ["bench", "--model", "synthetic", "--tap", args.tap,
                  "--warmup", "1", "--repeat", "2"] + common
                  + ["--output", str(out / "bench_smoke.json")])
@@ -102,13 +136,17 @@ def main():
                 # All training occurs only after the same model, tap and dtype
                 # have passed numerical verification.
                 step("train", cli + ["train"] + model_args + common
-                     + ["--dataset", "data/pilot/train_multistep.jsonl",
-                        "--epochs", "1", "--rollouts", "4", "--max-new-tokens", "16",
+                     + ["--dataset", args.train_dataset, "--kv-mode", args.kv_mode,
+                        "--epochs", str(args.epochs), "--rollouts", str(args.rollouts),
+                        "--max-new-tokens", str(args.max_new_tokens),
+                        "--initial-on", str(args.initial_on), "--exploration", str(args.exploration),
+                        "--lr", str(args.lr), "--cost-weight", str(args.cost_weight),
                         "--checkpoint", ckpt, "--output", str(out / "train.json")])
                 step("dev", [sys.executable, "experiments/qwen3/evaluate.py"]
                      + model_args + ["--device", device, "--dtype", dtype,
                         "--seed", str(args.seed), "--checkpoint", ckpt,
-                        "--dataset", "data/pilot/dev_multistep.jsonl",
+                        "--dataset", args.dev_dataset, "--kv-mode", args.kv_mode,
+                        "--routing", args.routing, "--max-new-tokens", str(args.max_new_tokens),
                         "--output", str(out / "dev.json")])
                 step("bench", cli + ["bench"] + model_args + common
                      + ["--warmup", "2", "--repeat", "5",

@@ -1,0 +1,363 @@
+{
+  "status": "PASS_STRUCTURAL_TRAINING_ONLY",
+  "environment": {
+    "datetime_utc": "2026-12-02T01:04:48.948763+00:00",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_threads": 1,
+    "cuda_version": null,
+    "transformers": "4.57.3",
+    "model_id": "synthetic",
+    "model_revision": "randomly_initialized_no_checkpoint",
+    "dtype": "torch.float32",
+    "device": "cpu",
+    "gpu_name": null,
+    "attention_backend": "eager",
+    "batch": 1,
+    "num_layers": 4,
+    "hidden_size": 64,
+    "seed": 20261125,
+    "decode_steps": 6,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "head_architecture": "layerwise_pre_state_v1",
+    "kv_mode": "lazy",
+    "lazy_reconstruction": "per_position_reference",
+    "input_features": "first_attention_tap + current_pre_layer_hidden",
+    "method": "correctness reference: Python mask branching / no compile"
+  },
+  "updates": 2,
+  "head_changed": true,
+  "per_head_changed": [
+    true,
+    true
+  ],
+  "frozen_backbone_unchanged": true,
+  "checkpoint_roundtrip_max_abs_logits": 0.0,
+  "checkpoint_roundtrip_masks_match": true,
+  "checkpoint": "/workspace/scratch/9fa3ae7032d5/frozen-llm-layer-skip-kv/runs/layerwise_ready_smoke_2026-12-02/smoke_train_lazy.pt",
+  "trainable_parameters": 258,
+  "reward_definition": "negative active-layer fraction; artificial wiring check only",
+  "records": [
+    {
+      "update": 1,
+      "loss": 0.0,
+      "gradient_norm": 0.2898758053779602,
+      "rollouts": [
+        {
+          "reward": -0.4166666666666667,
+          "mask": [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              false,
+              false
+            ]
+          ],
+          "generated_ids": [
+            83,
+            116,
+            50,
+            72,
+            62,
+            116,
+            50
+          ]
+        },
+        {
+          "reward": -0.6666666666666666,
+          "mask": [
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              true
+            ]
+          ],
+          "generated_ids": [
+            83,
+            111,
+            74,
+            107,
+            111,
+            73,
+            72
+          ]
+        },
+        {
+          "reward": -0.25,
+          "mask": [
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ]
+          ],
+          "generated_ids": [
+            83,
+            111,
+            53,
+            96,
+            61,
+            113,
+            96
+          ]
+        },
+        {
+          "reward": -0.3333333333333333,
+          "mask": [
+            [
+              true,
+              true
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              false
+            ]
+          ],
+          "generated_ids": [
+            83,
+            63,
+            96,
+            87,
+            32,
+            19,
+            61
+          ]
+        }
+      ]
+    },
+    {
+      "update": 2,
+      "loss": -1.8298625946044922e-05,
+      "gradient_norm": 0.0926724523305893,
+      "rollouts": [
+        {
+          "reward": -0.5,
+          "mask": [
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              true
+            ]
+          ],
+          "generated_ids": [
+            83,
+            6,
+            61,
+            89,
+            72,
+            62,
+            116
+          ]
+        },
+        {
+          "reward": -0.5833333333333334,
+          "mask": [
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              false
+            ]
+          ],
+          "generated_ids": [
+            83,
+            111,
+            74,
+            107,
+            111,
+            53,
+            96
+          ]
+        },
+        {
+          "reward": -0.6666666666666666,
+          "mask": [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ],
+          "generated_ids": [
+            83,
+            63,
+            96,
+            87,
+            113,
+            96,
+            83
+          ]
+        },
+        {
+          "reward": -0.4166666666666667,
+          "mask": [
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              true
+            ],
+            [
+              false,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              false,
+              true
+            ]
+          ],
+          "generated_ids": [
+            83,
+            6,
+            61,
+            89,
+            96,
+            61,
+            89
+          ]
+        }
+      ]
+    }
+  ],
+  "claim_scope": "Random tiny Qwen3; verifies optimizer/gradients/checkpoint execution, not quality or speed"
+}

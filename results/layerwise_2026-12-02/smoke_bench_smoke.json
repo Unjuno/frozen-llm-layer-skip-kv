@@ -1,0 +1,85 @@
+{
+  "status": "MEASURED_CPU_WALL",
+  "environment": {
+    "datetime_utc": "2026-12-02T01:04:52.411467+00:00",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_threads": 1,
+    "cuda_version": null,
+    "transformers": "4.57.3",
+    "model_id": "synthetic",
+    "model_revision": "randomly_initialized_no_checkpoint",
+    "dtype": "torch.float32",
+    "device": "cpu",
+    "gpu_name": null,
+    "attention_backend": "eager",
+    "batch": 1,
+    "num_layers": 4,
+    "hidden_size": 64,
+    "seed": 20261125,
+    "decode_steps": 6,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "head_architecture": "layerwise_pre_state_v1",
+    "kv_mode": "eager",
+    "lazy_reconstruction": "per_position_reference",
+    "input_features": "first_attention_tap + current_pre_layer_hidden",
+    "method": "correctness reference: Python mask branching / no compile"
+  },
+  "warmup": 1,
+  "repeat": 2,
+  "results": [
+    {
+      "mode": "native",
+      "median_s": 0.009995298000376351,
+      "min_s": 0.00980554900070274,
+      "max_s": 0.010185047000049963,
+      "individual_wall_seconds": [
+        0.010185047000049963,
+        0.00980554900070274
+      ]
+    },
+    {
+      "mode": "all_on",
+      "median_s": 0.011591597499773343,
+      "min_s": 0.011424371999964933,
+      "max_s": 0.011758822999581753,
+      "individual_wall_seconds": [
+        0.011758822999581753,
+        0.011424371999964933
+      ]
+    },
+    {
+      "mode": "fixed_skip",
+      "median_s": 0.010887563500091346,
+      "min_s": 0.010405926999737858,
+      "max_s": 0.011369200000444835,
+      "individual_wall_seconds": [
+        0.011369200000444835,
+        0.010405926999737858
+      ]
+    },
+    {
+      "mode": "dynamic_eager",
+      "median_s": 0.01606836499968267,
+      "min_s": 0.015224541999486974,
+      "max_s": 0.01691218799987837,
+      "individual_wall_seconds": [
+        0.015224541999486974,
+        0.01691218799987837
+      ]
+    },
+    {
+      "mode": "dynamic_lazy",
+      "median_s": 0.016412723000030383,
+      "min_s": 0.014664137999716331,
+      "max_s": 0.018161308000344434,
+      "individual_wall_seconds": [
+        0.018161308000344434,
+        0.014664137999716331
+      ]
+    }
+  ],
+  "important": "Python reference, fixed masks and linear head probe, batch 1. Not optimized serving or sampled routing."
+}

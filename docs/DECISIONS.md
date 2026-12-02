@@ -2,6 +2,8 @@
 
 > **目的：** 研究の確定仕様、助手からの実装提案、未決事項を区別して履歴に残す。ここは研究結果ログではない。
 
+> **現在の訂正：D-011。** 以下のD-002・D-006〜D-009等に残る「単一Head・初段だけ・一括判断」は当時の解釈の履歴であり、現行仕様ではない。第1Attentionの共有、Backbone凍結、最初・最後の必須実行は維持する。
+
 ## 記録のルール
 
 設計が変わったら、番号を増やし、**日付／状態／決定／理由／影響した文書**を追記する。削除や過去の改変より、訂正の追記を優先する。**旧提案の「中心」表現が新しい訂正と衝突した場合は、最新の訂正と[01](01_FOUNDATIONS.md)・[11](11_SHARED_ACTIVATION_ROUTING.md)を優先する。**
@@ -38,6 +40,10 @@
 | P-012 | 2026-11-25 | **参考・適用未検証** | OpenAIの2026-11-24プレプリント`ω=9/4`を出典台帳RW-17に記載。理論的な**平方行列**の漸近指数を長方形KV射影のGPU実測速度と同一視せず、まずGEMV／一括GEMM／K/V統合GEMMのMicrobenchmarkを実行可能にする。**論文のアルゴリズムは実装していない** | [RW-17](PRIOR_ART_AND_ATTRIBUTION.md), [13](13_EXPERIMENT_RUNBOOK.md) |
 
 | D-010 | 2026-11-25 | **CPU初回検証PASS／GPU・学習未検証** | 一括実行スクリプトを追加し、smoke全4工程終了コード0。公式小型Qwen3で13テストPASS、実Qwen3-0.6BでFP32・1プロンプト・2 Decode位置・6マスク列の最大Logits差0。post-residualは既存活性を直接参照。Head学習で更新ゼロなら停止しcheckpointを作らない。複数トークン回答データ・初期ON率0.95は試験用。学習の成果、BF16/CUDA、長系列、GPU速度は未検証 | [13](13_EXPERIMENT_RUNBOOK.md)／[実測](../results/qwen3_real_cpu_fp32_2026-11-25.json)／[manifest](../results/qwen3_one_command_smoke_2026-11-25.json) |
+
+| D-011 | 2026-12-02 | **ユーザーの意図に合わせた実装解釈の訂正** | 「予測する線形層は全ての層」「第1層と他の層の計算前の状態によって」という説明を反映。各中間層の線形予測器が、共有した第1Attention活性とその層直前の実状態から、計算直前にON/OFFを決める。旧D-002・D-006〜D-009の単一Head・初段だけ・一括判断という部分を置き換える。入力連結は実装上の選択。第1層MLPと最終層を必須、Backbone全凍結、Tap両候補を維持。主構成は `layerwise`、旧構成は明示的な `early_global`。旧Pilot A–Dの数値は保存し、修正版の有効性に読み替えない。修正・実験準備は依頼済みで、新規性や品質・GPU速度の結論は出さない | [01](01_FOUNDATIONS.md)・[11](11_SHARED_ACTIVATION_ROUTING.md)・[13](13_EXPERIMENT_RUNBOOK.md)・[15](15_LAYERWISE_READINESS.md) |
+
+| D-012 | 2026-12-02 | **正確性参照Lazyの数値計算を位置単位へ修正** | 実Qwen3・CPU FP32の固定ランダムReplayで、一括Lazy射影の最大Logits差3.24249e-4が既存閾値2e-4を超えた。入力正規化・RoPE係数は一致し、K/V線形射影で最初の差を観測。同じ保存入力を位置ごとに射影する診断では911,616 Logitsの差が0。CPU／GPU共通でLazyを `per_position_reference` に変更し、閾値は維持する。追加CLIフラグは設けず方式をメタデータへ記録。一括射影は独立したMicrobenchmarkの最適化候補に分離する。GEMM効率とのトレードオフがあり、速度・品質の改善は主張しない | [03](03_KV_CACHE.md)・[13](13_EXPERIMENT_RUNBOOK.md)・[15 診断と再検証](15_LAYERWISE_READINESS.md) |
 
 ### 変更記録のひな型
 
