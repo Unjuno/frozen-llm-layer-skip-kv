@@ -1,0 +1,4273 @@
+{
+  "status": "PASS_NUMERIC_AND_MEASURED",
+  "execution_kind": "CPU",
+  "runtime": {
+    "identity": {
+      "model_id": "synthetic",
+      "revision": "randomly_initialized_no_checkpoint",
+      "seed": 20261205
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "hardware": {
+      "name": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "capability": "AVX512"
+    },
+    "threads": 1,
+    "interop_threads": 9,
+    "cuda_version": null,
+    "torch_build_sha256": "137f019a8dafd1b6c9f19db31ada87008e425c9e1eb05fb3fec5f8ee0d85e309",
+    "batch": 1,
+    "saved_input_layout": "one contiguous (1,1,hidden) clone per position",
+    "output_layout": "contiguous (1,kv_heads,pending,head_dim) copy destination",
+    "cache": "transformers.DynamicCache full_attention",
+    "autocast_enabled": false,
+    "float32_matmul_precision": "highest",
+    "allow_tf32": false,
+    "allow_fp16_reduced_precision_reduction": true,
+    "allow_bf16_reduced_precision_reduction": true,
+    "mkldnn_enabled": true,
+    "attention_backend": "eager",
+    "rope_type": "default",
+    "layer_specs": [
+      {
+        "k_shape": [
+          32,
+          64
+        ],
+        "v_shape": [
+          32,
+          64
+        ],
+        "head_dim": 16,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          32,
+          64
+        ],
+        "v_shape": [
+          32,
+          64
+        ],
+        "head_dim": 16,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      }
+    ],
+    "executor_sha256": "47850b440b2e86eacf0bc338971e571b2d1f4333a3628f9613de22741b13fb94",
+    "kernel_contract": "pack_norm_kv_rope_copy_v1"
+  },
+  "planner": {
+    "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+    "objective": "mean",
+    "max_tokens": 128,
+    "kernel_contract": "pack_norm_kv_rope_copy_v1",
+    "max_chunk_size": 128,
+    "budgets_bytes": {
+      "1": 113280,
+      "2": 113280
+    },
+    "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+  },
+  "configuration": {
+    "profile": "results/mathematical_kv_2026-12-05/profile_synthetic_fp32.json",
+    "model": "synthetic",
+    "revision": null,
+    "device": "cpu",
+    "dtype": "float32",
+    "prompt": "Compute 8 minus 3. Reply with the number.",
+    "token_shift": 11,
+    "backlogs": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "cycles": 2,
+    "tail": 2,
+    "kv_chunk_size": 128,
+    "budget_bytes": null,
+    "max_tokens": 128,
+    "objective": "mean",
+    "warmup": 2,
+    "repeat": 7,
+    "flush_diagnostics": true,
+    "flush_diagnostic_layer": 1,
+    "threads": 1,
+    "seed": 20261205,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "output": "results/mathematical_kv_2026-12-05/bench_synthetic_fp32.json"
+  },
+  "source": {
+    "file_sha256": {
+      "experiments/qwen3/calibrate_kv.py": "c7d5d5e70aad717abdf03295737b7425fce436ac26184f82ae1d91c30c334cba",
+      "src/frozen_skip/qwen3_reference.py": "47850b440b2e86eacf0bc338971e571b2d1f4333a3628f9613de22741b13fb94",
+      "src/frozen_skip/kv_planner.py": "9df2784a5a79657940eacdbd8c70d1e8d6b0bd32061438cd7de53a48989a0f5e",
+      "experiments/qwen3/run.py": "2b82ef9d40bde7926d17a863d4c3bec8cef02c5270cf18343cb1f1703e053538",
+      "experiments/qwen3/bench_pooled_kv.py": "4e575ceca2bf7367859128a0a1f938b3a4e5573aef3d0ffbae158f9d6a0fccdf",
+      "experiments/qwen3/bench_kv_planner.py": "9a79316f614888348d7130d16abd90c5338affdd1b385999bc7ab024cea5d12f"
+    },
+    "commit": "5098c3bc0059a88448c42b333a1bcc16e653c899",
+    "worktree_dirty": true
+  },
+  "rows": [
+    {
+      "backlog_per_resume": 1,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 6,
+      "mask_sha256": "1f16dc36619a7239cf714f6674676ead392754b1fbe89511fc47406cf7c5df91",
+      "replay_token_sha256": "82358cda930a8919bfbf56a1dc61a6649c756a344db61485f870f33aea12cafa",
+      "expected_reconstructed_positions": 4,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 8,
+              "actual_key_length": 8,
+              "actual_value_length": 8,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 8,
+              "actual_key_length": 8,
+              "actual_value_length": 8,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 8,
+              "actual_key_length": 8,
+              "actual_value_length": 8,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 8,
+              "actual_key_length": 8,
+              "actual_value_length": 8,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.013630322995595634,
+          "p10_s": 0.012510962196392939,
+          "p90_s": 0.01594170040334575,
+          "min_s": 0.01200671200058423,
+          "max_s": 0.016970145996310748,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.014436067009228282,
+            0.013630322995595634,
+            0.01525607000803575,
+            0.01200671200058423,
+            0.013276571000460535,
+            0.012847128993598744,
+            0.016970145996310748
+          ],
+          "mean_s": 0.014060431143401988
+        },
+        "fixed_batched": {
+          "median_s": 0.01611375699576456,
+          "p10_s": 0.01426572419295553,
+          "p90_s": 0.017171123003936372,
+          "min_s": 0.013305524989846162,
+          "max_s": 0.017602505002287216,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.014905856995028444,
+            0.013305524989846162,
+            0.017602505002287216,
+            0.01688353500503581,
+            0.01611375699576456,
+            0.015203623988782056,
+            0.016532863010070287
+          ],
+          "mean_s": 0.015792523712402078
+        },
+        "planned": {
+          "median_s": 0.013189773002522998,
+          "p10_s": 0.012252142402576282,
+          "p90_s": 0.01487672419170849,
+          "min_s": 0.011574290008866228,
+          "max_s": 0.01637583499541506,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.013018780999118462,
+            0.013877316989237443,
+            0.013189773002522998,
+            0.011574290008866228,
+            0.012704043998382986,
+            0.013776199994026683,
+            0.01637583499541506
+          ],
+          "mean_s": 0.013502319998224266
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0373605630571512,
+          "p10": 0.9623448436911741,
+          "p90": 1.1279824456705676,
+          "raw_paired_ratios": [
+            1.1088647247546286,
+            0.9822016032469847,
+            1.156659027044476,
+            1.0373605630571512,
+            1.0450665159968293,
+            0.9325597043574584,
+            1.0362919509791155
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.1449502834434162,
+          "p10": 0.9892720634154036,
+          "p90": 1.3842183344944687,
+          "raw_paired_ratios": [
+            1.1449502834434162,
+            0.9587966463665323,
+            1.334557084410788,
+            1.45871020961999,
+            1.2683958744015351,
+            1.1036152201168898,
+            1.0095890081146512
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0373605630571512,
+          "p10": 0.9623448436911741,
+          "p90": 1.1279824456705676,
+          "raw_paired_ratios": [
+            1.1088647247546286,
+            0.9822016032469847,
+            1.156659027044476,
+            1.0373605630571512,
+            1.0450665159968293,
+            0.9325597043574584,
+            1.0362919509791155
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.1449502834434162,
+          "p10": 0.9892720634154036,
+          "p90": 1.3842183344944687,
+          "raw_paired_ratios": [
+            1.1449502834434162,
+            0.9587966463665323,
+            1.334557084410788,
+            1.45871020961999,
+            1.2683958744015351,
+            1.1036152201168898,
+            1.0095890081146512
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            1
+          ],
+          "predicted_cost_ns": 204802
+        },
+        "2": {
+          "chunks": [
+            1
+          ],
+          "predicted_cost_ns": 189468
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 0.8734003689597063,
+        "bootstrap_95_interval": [
+          0.7493122712255533,
+          0.9905020676358609
+        ],
+        "raw_paired_ratios": [
+          0.8734003689597063,
+          1.0429740276935808,
+          0.7493122712255533,
+          0.6855371227301624,
+          0.7883973924716746,
+          0.9061129112500682,
+          0.9905020676358609
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20261228,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 1,
+        "chunks": [
+          1
+        ],
+        "predicted_chunk_cost_ns": 204802,
+        "observed_chunk_loop": {
+          "mean_ns": 247143,
+          "median_ns": 222629,
+          "p10_ns": 149828,
+          "p90_ns": 375586,
+          "min_ns": 142503,
+          "max_ns": 496133,
+          "raw_ns": [
+            260241,
+            154712,
+            222629,
+            496133,
+            295221,
+            158559,
+            142503
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": 42341,
+        "relative_mean_residual": 0.20674114510600483,
+        "output_shape": [
+          1,
+          2,
+          1,
+          16
+        ],
+        "output_strides": [
+          32,
+          16,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 8,
+          "pending_hidden_cloned_bytes": 2048,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 8,
+          "kv_projected_positions": 4,
+          "manual_kv_cache_updates": 4,
+          "lazy_projection_calls": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6
+        },
+        "fixed_batched": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 1024,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 8,
+          "shared_pending_reuses": 4,
+          "kv_projected_positions": 4,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 1,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6
+        },
+        "planned": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 1024,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 8,
+          "shared_pending_reuses": 4,
+          "kv_projected_positions": 4,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 1,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 788540,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "1": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6
+        }
+      },
+      "last_measured_stats": {
+        "planned": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 1024,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 8,
+          "shared_pending_reuses": 4,
+          "kv_projected_positions": 4,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 1,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 788540,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "1": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.01637583499541506
+        },
+        "fixed_batched": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 1024,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 8,
+          "shared_pending_reuses": 4,
+          "kv_projected_positions": 4,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 1,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.016532863010070287
+        },
+        "lazy": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 12,
+          "layerwise_decisions": 12,
+          "skipped_middle": 8,
+          "pending_hidden_clones": 8,
+          "pending_hidden_cloned_bytes": 2048,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 8,
+          "kv_projected_positions": 4,
+          "manual_kv_cache_updates": 4,
+          "lazy_projection_calls": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 4,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.016970145996310748
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 2,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 8,
+      "mask_sha256": "689fe631383f675ec3b60925d1cbf9231b2d4e7523b486b974ce4d53b474306b",
+      "replay_token_sha256": "afbeae73706c39baee307da54f509c0595045d8683b72c09f9c1a556a6854e18",
+      "expected_reconstructed_positions": 8,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.416519373074554e-07,
+            "rms_abs": 2.300127024543701e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 12,
+              "actual_key_length": 12,
+              "actual_value_length": 12,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 3.5762786865234375e-07,
+                "relative_l2": 6.547277545674434e-08,
+                "rms_abs": 6.547140154024595e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 6.21884293013593e-08,
+                "rms_abs": 1.0399609473959119e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 4.76837158203125e-07,
+                "relative_l2": 1.1543859496157846e-07,
+                "rms_abs": 1.15435920982437e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 9.220495639957736e-08,
+                "rms_abs": 1.4550704458649735e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 12,
+              "actual_key_length": 12,
+              "actual_value_length": 12,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.003545761108398e-07,
+                "relative_l2": 1.0077007638910456e-07,
+                "rms_abs": 1.0076775586219786e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.043081283569336e-07,
+                "relative_l2": 8.045451415710153e-08,
+                "rms_abs": 1.325090720796231e-08
+              }
+            }
+          ],
+          "max_abs_cache": 7.003545761108398e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.416519373074554e-07,
+            "rms_abs": 2.300127024543701e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 12,
+              "actual_key_length": 12,
+              "actual_value_length": 12,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 3.5762786865234375e-07,
+                "relative_l2": 6.547277545674434e-08,
+                "rms_abs": 6.547140154024595e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 6.21884293013593e-08,
+                "rms_abs": 1.0399609473959119e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 10,
+              "actual_key_length": 10,
+              "actual_value_length": 10,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 4.76837158203125e-07,
+                "relative_l2": 1.1543859496157846e-07,
+                "rms_abs": 1.15435920982437e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 9.220495639957736e-08,
+                "rms_abs": 1.4550704458649735e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 12,
+              "actual_key_length": 12,
+              "actual_value_length": 12,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.003545761108398e-07,
+                "relative_l2": 1.0077007638910456e-07,
+                "rms_abs": 1.0076775586219786e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.043081283569336e-07,
+                "relative_l2": 8.045451415710153e-08,
+                "rms_abs": 1.325090720796231e-08
+              }
+            }
+          ],
+          "max_abs_cache": 7.003545761108398e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.017662557002040558,
+          "p10_s": 0.01681690940167755,
+          "p90_s": 0.020501712203258648,
+          "min_s": 0.015935438001179136,
+          "max_s": 0.021553475002292544,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.015935438001179136,
+            0.018520593992434442,
+            0.021553475002292544,
+            0.01980053700390272,
+            0.01761135300330352,
+            0.017404557002009824,
+            0.017662557002040558
+          ],
+          "mean_s": 0.018355501572451822
+        },
+        "fixed_batched": {
+          "median_s": 0.01643791000242345,
+          "p10_s": 0.015893760602921247,
+          "p90_s": 0.020223918397095985,
+          "min_s": 0.015714783003204502,
+          "max_s": 0.02040609999676235,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.01643791000242345,
+            0.01601307900273241,
+            0.02010246399731841,
+            0.015714783003204502,
+            0.017788700992241502,
+            0.02040609999676235,
+            0.016088032003608532
+          ],
+          "mean_s": 0.01750729557118445
+        },
+        "planned": {
+          "median_s": 0.01817379900603555,
+          "p10_s": 0.015955301190842874,
+          "p90_s": 0.02039691039826721,
+          "min_s": 0.015855858990107663,
+          "max_s": 0.02117467600328382,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.019511719001457095,
+            0.01817379900603555,
+            0.016021595991333015,
+            0.016106170995044522,
+            0.019878399994922802,
+            0.015855858990107663,
+            0.02117467600328382
+          ],
+          "mean_s": 0.01810317428316921
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0190821405190913,
+          "p10": 0.827165978517977,
+          "p90": 1.2757360462795369,
+          "raw_paired_ratios": [
+            0.8167111262718119,
+            1.0190821405190913,
+            1.3452764015490113,
+            1.2293758094332206,
+            0.8859542522437261,
+            1.0976735484888192,
+            0.8341358800154205
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.8948758952825662,
+          "p10": 0.809388870495592,
+          "p90": 1.2676164212041434,
+          "raw_paired_ratios": [
+            0.8424634447224204,
+            0.8811079619299431,
+            1.2547104550753225,
+            0.9756995010197992,
+            0.8948758952825662,
+            1.2869753703973745,
+            0.7597770091553495
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0190821405190913,
+          "p10": 0.827165978517977,
+          "p90": 1.2757360462795369,
+          "raw_paired_ratios": [
+            0.8167111262718119,
+            1.0190821405190913,
+            1.3452764015490113,
+            1.2293758094332206,
+            0.8859542522437261,
+            1.0976735484888192,
+            0.8341358800154205
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.8948758952825662,
+          "p10": 0.809388870495592,
+          "p90": 1.2676164212041434,
+          "raw_paired_ratios": [
+            0.8424634447224204,
+            0.8811079619299431,
+            1.2547104550753225,
+            0.9756995010197992,
+            0.8948758952825662,
+            1.2869753703973745,
+            0.7597770091553495
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            2
+          ],
+          "predicted_cost_ns": 234745
+        },
+        "2": {
+          "chunks": [
+            2
+          ],
+          "predicted_cost_ns": 226296
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 1.117473389630458,
+        "bootstrap_95_interval": [
+          0.7969966265563383,
+          1.1869951227729358
+        ],
+        "raw_paired_ratios": [
+          1.1869951227729358,
+          1.1349346994999803,
+          0.7969966265563383,
+          1.0249057204137155,
+          1.117473389630458,
+          0.7770156469204487,
+          1.3161756514739875
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20262237,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 2,
+        "chunks": [
+          2
+        ],
+        "predicted_chunk_cost_ns": 234745,
+        "observed_chunk_loop": {
+          "mean_ns": 196273,
+          "median_ns": 160032,
+          "p10_ns": 149936,
+          "p90_ns": 287760,
+          "min_ns": 148390,
+          "max_ns": 346108,
+          "raw_ns": [
+            160032,
+            346108,
+            248861,
+            167265,
+            152286,
+            150967,
+            148390
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": -38472,
+        "relative_mean_residual": -0.16388847472789625,
+        "output_shape": [
+          1,
+          2,
+          2,
+          16
+        ],
+        "output_strides": [
+          64,
+          32,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 12,
+          "pending_hidden_cloned_bytes": 3072,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 12,
+          "kv_projected_positions": 8,
+          "manual_kv_cache_updates": 8,
+          "lazy_projection_calls": 8,
+          "deferred_cache_updates": 8,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8
+        },
+        "fixed_batched": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 6,
+          "pending_hidden_cloned_bytes": 1536,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 12,
+          "shared_pending_reuses": 6,
+          "kv_projected_positions": 8,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 2,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8
+        },
+        "planned": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 6,
+          "pending_hidden_cloned_bytes": 1536,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 12,
+          "shared_pending_reuses": 6,
+          "kv_projected_positions": 8,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 2,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 922082,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "2": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8
+        }
+      },
+      "last_measured_stats": {
+        "fixed_batched": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 6,
+          "pending_hidden_cloned_bytes": 1536,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 12,
+          "shared_pending_reuses": 6,
+          "kv_projected_positions": 8,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 2,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8,
+          "first_block_mlp_invocations": 9,
+          "decode_wall_seconds": 0.016088032003608532
+        },
+        "lazy": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 12,
+          "pending_hidden_cloned_bytes": 3072,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 12,
+          "kv_projected_positions": 8,
+          "manual_kv_cache_updates": 8,
+          "lazy_projection_calls": 8,
+          "deferred_cache_updates": 8,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8,
+          "first_block_mlp_invocations": 9,
+          "decode_wall_seconds": 0.017662557002040558
+        },
+        "planned": {
+          "first_attention_calls": 8,
+          "tap_reads": 8,
+          "head_probe_calls": 16,
+          "layerwise_decisions": 16,
+          "skipped_middle": 12,
+          "pending_hidden_clones": 6,
+          "pending_hidden_cloned_bytes": 1536,
+          "peak_pending_hidden_bytes": 512,
+          "lazy_deferred_positions": 12,
+          "shared_pending_reuses": 6,
+          "kv_projected_positions": 8,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 2,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 922082,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 8,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "2": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 8,
+          "first_block_mlp_invocations": 9,
+          "decode_wall_seconds": 0.02117467600328382
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 4,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 12,
+      "mask_sha256": "7a06e36df11ac48c59b26ea094f383dfaccde91992bcb0c01713eab3c6b0464b",
+      "replay_token_sha256": "1d4438d6e248da8cec38e0bf77aa4d845e0179f0dc0830b58264983f6017d100",
+      "expected_reconstructed_positions": 16,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.043081283569336e-07,
+            "relative_l2": 1.3031987666289274e-07,
+            "rms_abs": 2.1126020255961276e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 16,
+              "actual_key_length": 16,
+              "actual_value_length": 16,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 14,
+              "actual_key_length": 14,
+              "actual_value_length": 14,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.3633100174820994e-07,
+                "rms_abs": 1.363280030883393e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.2115343572295137e-07,
+                "rms_abs": 1.9859794330089518e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 14,
+              "actual_key_length": 14,
+              "actual_value_length": 14,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.4701277500954847e-07,
+                "rms_abs": 1.4700949307881608e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.2985518495733286e-07,
+                "rms_abs": 2.1253436039172708e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 16,
+              "actual_key_length": 16,
+              "actual_value_length": 16,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 6.556510925292969e-07,
+                "relative_l2": 7.171060420677597e-08,
+                "rms_abs": 7.170881440704658e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 9.313225746154785e-08,
+                "relative_l2": 7.843694171177768e-08,
+                "rms_abs": 1.3198899966576246e-08
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.043081283569336e-07,
+            "relative_l2": 1.3031987666289274e-07,
+            "rms_abs": 2.1126020255961276e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 16,
+              "actual_key_length": 16,
+              "actual_value_length": 16,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 14,
+              "actual_key_length": 14,
+              "actual_value_length": 14,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.3633100174820994e-07,
+                "rms_abs": 1.363280030883393e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.2115343572295137e-07,
+                "rms_abs": 1.9859794330089518e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 14,
+              "actual_key_length": 14,
+              "actual_value_length": 14,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.4701277500954847e-07,
+                "rms_abs": 1.4700949307881608e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.2985518495733286e-07,
+                "rms_abs": 2.1253436039172708e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 16,
+              "actual_key_length": 16,
+              "actual_value_length": 16,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 6.556510925292969e-07,
+                "relative_l2": 7.171060420677597e-08,
+                "rms_abs": 7.170881440704658e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 9.313225746154785e-08,
+                "relative_l2": 7.843694171177768e-08,
+                "rms_abs": 1.3198899966576246e-08
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.02678008799557574,
+          "p10_s": 0.025513172990758903,
+          "p90_s": 0.028636203799396753,
+          "min_s": 0.024940391987911426,
+          "max_s": 0.029944472000352107,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.024940391987911426,
+            0.02678008799557574,
+            0.027542128998902626,
+            0.02776402499875985,
+            0.029944472000352107,
+            0.026752582998597063,
+            0.025895026992657222
+          ],
+          "mean_s": 0.027088387996108004
+        },
+        "fixed_batched": {
+          "median_s": 0.025066456000786275,
+          "p10_s": 0.022952829004498198,
+          "p90_s": 0.029309362595085986,
+          "min_s": 0.02260213800764177,
+          "max_s": 0.029982057996676303,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.028860898994025774,
+            0.02762144299049396,
+            0.029982057996676303,
+            0.02260213800764177,
+            0.024220849998528138,
+            0.025066456000786275,
+            0.023186623002402484
+          ],
+          "mean_s": 0.025934352427222102
+        },
+        "planned": {
+          "median_s": 0.026330417997087352,
+          "p10_s": 0.023269621006329545,
+          "p90_s": 0.031137754998053425,
+          "min_s": 0.022566478000953794,
+          "max_s": 0.03201347299909685,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.030553942997357808,
+            0.026330417997087352,
+            0.023738383009913377,
+            0.025701936989207752,
+            0.03201347299909685,
+            0.027617383995675482,
+            0.022566478000953794
+          ],
+          "mean_s": 0.026931716569898918
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0170779665760767,
+          "p10": 0.887732193418635,
+          "p90": 1.1525942680867296,
+          "raw_paired_ratios": [
+            0.8162740890780669,
+            1.0170779665760767,
+            1.1602361031667898,
+            1.0802308405945424,
+            0.9353709296456804,
+            0.9686863535947563,
+            1.1474997113666894
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.9445883628349231,
+          "p10": 0.8302698131073324,
+          "p90": 1.1346271087586797,
+          "raw_paired_ratios": [
+            0.9445883628349231,
+            1.0490316938207902,
+            1.2630202311655139,
+            0.8793943435910069,
+            0.7565830173818207,
+            0.9076332503002946,
+            1.0274808058848386
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.0170779665760767,
+          "p10": 0.887732193418635,
+          "p90": 1.1525942680867296,
+          "raw_paired_ratios": [
+            0.8162740890780669,
+            1.0170779665760767,
+            1.1602361031667898,
+            1.0802308405945424,
+            0.9353709296456804,
+            0.9686863535947563,
+            1.1474997113666894
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.9445883628349231,
+          "p10": 0.8302698131073324,
+          "p90": 1.1346271087586797,
+          "raw_paired_ratios": [
+            0.9445883628349231,
+            1.0490316938207902,
+            1.2630202311655139,
+            0.8793943435910069,
+            0.7565830173818207,
+            0.9076332503002946,
+            1.0274808058848386
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            4
+          ],
+          "predicted_cost_ns": 223869
+        },
+        "2": {
+          "chunks": [
+            4
+          ],
+          "predicted_cost_ns": 194731
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 1.0586622060415545,
+        "bootstrap_95_interval": [
+          0.9532600453259839,
+          1.1371462726454435
+        ],
+        "raw_paired_ratios": [
+          1.0586622060415545,
+          0.9532600453259839,
+          0.7917529548019994,
+          1.1371462726454435,
+          1.3217320201827043,
+          1.1017665997462582,
+          0.9732541905138823
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20263246,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 4,
+        "chunks": [
+          4
+        ],
+        "predicted_chunk_cost_ns": 223869,
+        "observed_chunk_loop": {
+          "mean_ns": 228567,
+          "median_ns": 212464,
+          "p10_ns": 161038,
+          "p90_ns": 322363,
+          "min_ns": 158670,
+          "max_ns": 418275,
+          "raw_ns": [
+            168753,
+            158670,
+            418275,
+            220767,
+            162617,
+            258422,
+            212464
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": 4698,
+        "relative_mean_residual": 0.020985487048229112,
+        "output_shape": [
+          1,
+          2,
+          4,
+          16
+        ],
+        "output_strides": [
+          128,
+          64,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 20,
+          "pending_hidden_cloned_bytes": 5120,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 20,
+          "kv_projected_positions": 16,
+          "manual_kv_cache_updates": 16,
+          "lazy_projection_calls": 16,
+          "deferred_cache_updates": 16,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12
+        },
+        "fixed_batched": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 2560,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 20,
+          "shared_pending_reuses": 10,
+          "kv_projected_positions": 16,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 4,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12
+        },
+        "planned": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 2560,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 20,
+          "shared_pending_reuses": 10,
+          "kv_projected_positions": 16,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 4,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 837200,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "4": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12
+        }
+      },
+      "last_measured_stats": {
+        "planned": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 2560,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 20,
+          "shared_pending_reuses": 10,
+          "kv_projected_positions": 16,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 4,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 837200,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "4": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 0.022566478000953794
+        },
+        "fixed_batched": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 2560,
+          "peak_pending_hidden_bytes": 1024,
+          "lazy_deferred_positions": 20,
+          "shared_pending_reuses": 10,
+          "kv_projected_positions": 16,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 4,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 0.023186623002402484
+        },
+        "lazy": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 24,
+          "layerwise_decisions": 24,
+          "skipped_middle": 20,
+          "pending_hidden_clones": 20,
+          "pending_hidden_cloned_bytes": 5120,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 20,
+          "kv_projected_positions": 16,
+          "manual_kv_cache_updates": 16,
+          "lazy_projection_calls": 16,
+          "deferred_cache_updates": 16,
+          "lazy_reconstructed_positions": 16,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 0.025895026992657222
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 8,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 20,
+      "mask_sha256": "48202e0652d49998a78b0513ba1d25e9c7923c49661ce7fae3ca21dcfa990b93",
+      "replay_token_sha256": "4b31bdce1626f41bc2a2cc95d757a35813ee62e304bff26fa0e28041e3d97cd8",
+      "expected_reconstructed_positions": 32,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.0573817443001802e-07,
+            "rms_abs": 1.673599650199282e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 24,
+              "actual_key_length": 24,
+              "actual_value_length": 24,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 22,
+              "actual_key_length": 22,
+              "actual_value_length": 22,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.494432415474279e-07,
+                "rms_abs": 1.494399316275367e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.303219022994243e-07,
+                "rms_abs": 2.123446907220723e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 22,
+              "actual_key_length": 22,
+              "actual_value_length": 22,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.6049874795250546e-07,
+                "rms_abs": 1.6049523095531353e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.940696716308594e-08,
+                "relative_l2": 1.3914730661559223e-07,
+                "rms_abs": 2.2450955808868623e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 24,
+              "actual_key_length": 24,
+              "actual_value_length": 24,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 4.76837158203125e-07,
+                "relative_l2": 5.781029244993432e-08,
+                "rms_abs": 5.780893093912468e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 5.755031655434035e-08,
+                "rms_abs": 9.401573384911738e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.0573817443001802e-07,
+            "rms_abs": 1.673599650199282e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 24,
+              "actual_key_length": 24,
+              "actual_value_length": 24,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 22,
+              "actual_key_length": 22,
+              "actual_value_length": 22,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.494432415474279e-07,
+                "rms_abs": 1.494399316275367e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.303219022994243e-07,
+                "rms_abs": 2.123446907220723e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 22,
+              "actual_key_length": 22,
+              "actual_value_length": 22,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.6049874795250546e-07,
+                "rms_abs": 1.6049523095531353e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.940696716308594e-08,
+                "relative_l2": 1.3914730661559223e-07,
+                "rms_abs": 2.2450955808868623e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 24,
+              "actual_key_length": 24,
+              "actual_value_length": 24,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 4.76837158203125e-07,
+                "relative_l2": 5.781029244993432e-08,
+                "rms_abs": 5.780893093912468e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.450580596923828e-08,
+                "relative_l2": 5.755031655434035e-08,
+                "rms_abs": 9.401573384911738e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.03776682200259529,
+          "p10_s": 0.03712935299845412,
+          "p90_s": 0.03895761080493685,
+          "min_s": 0.037043844000436366,
+          "max_s": 0.03900271099701058,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.03718635899713263,
+            0.03892754401022103,
+            0.03746672600391321,
+            0.03900271099701058,
+            0.03776682200259529,
+            0.03776881100202445,
+            0.037043844000436366
+          ],
+          "mean_s": 0.037880402430476225
+        },
+        "fixed_batched": {
+          "median_s": 0.033094807993620634,
+          "p10_s": 0.03211267040751409,
+          "p90_s": 0.034412969998084006,
+          "min_s": 0.03167614700214472,
+          "max_s": 0.03448101300455164,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.03436760799377225,
+            0.03359406300296541,
+            0.03167614700214472,
+            0.03448101300455164,
+            0.03240368601109367,
+            0.032919577992288396,
+            0.033094807993620634
+          ],
+          "mean_s": 0.03321955757149096
+        },
+        "planned": {
+          "median_s": 0.032623522987705655,
+          "p10_s": 0.03236338179558516,
+          "p90_s": 0.034628444991540164,
+          "min_s": 0.03226362100394908,
+          "max_s": 0.03539540999918245,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.032547648006584495,
+            0.03411713498644531,
+            0.03290987999935169,
+            0.03226362100394908,
+            0.032623522987705655,
+            0.03539540999918245,
+            0.032429888990009204
+          ],
+          "mean_s": 0.033183872281889695
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.142274770408514,
+          "p10": 1.109900193853349,
+          "p90": 1.1781440139312753,
+          "raw_paired_ratios": [
+            1.1425206205256278,
+            1.140996863473058,
+            1.138464376188892,
+            1.208875810692068,
+            1.15765614942408,
+            1.0670539203500347,
+            1.142274770408514
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.993261396793509,
+          "p10": 0.949527934092263,
+          "p90": 1.0610409992547287,
+          "raw_paired_ratios": [
+            1.055916789650041,
+            0.9846683496815395,
+            0.9625117746636792,
+            1.06872731366176,
+            0.993261396793509,
+            0.9300521732351388,
+            1.0205032772025915
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.142274770408514,
+          "p10": 1.109900193853349,
+          "p90": 1.1781440139312753,
+          "raw_paired_ratios": [
+            1.1425206205256278,
+            1.140996863473058,
+            1.138464376188892,
+            1.208875810692068,
+            1.15765614942408,
+            1.0670539203500347,
+            1.142274770408514
+          ]
+        },
+        "fixed_batched": {
+          "median": 0.993261396793509,
+          "p10": 0.949527934092263,
+          "p90": 1.0610409992547287,
+          "raw_paired_ratios": [
+            1.055916789650041,
+            0.9846683496815395,
+            0.9625117746636792,
+            1.06872731366176,
+            0.993261396793509,
+            0.9300521732351388,
+            1.0205032772025915
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            8
+          ],
+          "predicted_cost_ns": 250235
+        },
+        "2": {
+          "chunks": [
+            8
+          ],
+          "predicted_cost_ns": 227513
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 1.0067843200473157,
+        "bootstrap_95_interval": [
+          0.9470443218650086,
+          1.0389483290730857
+        ],
+        "raw_paired_ratios": [
+          0.9470443218650086,
+          1.0155703697833074,
+          1.0389483290730857,
+          0.9356923765461922,
+          1.0067843200473157,
+          1.0752084977357252,
+          0.9799086610884825
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20264255,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 8,
+        "chunks": [
+          8
+        ],
+        "predicted_chunk_cost_ns": 250235,
+        "observed_chunk_loop": {
+          "mean_ns": 178074,
+          "median_ns": 161049,
+          "p10_ns": 153746,
+          "p90_ns": 220939,
+          "min_ns": 152889,
+          "max_ns": 235425,
+          "raw_ns": [
+            235425,
+            176044,
+            161049,
+            155516,
+            154317,
+            152889,
+            211281
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": -72161,
+        "relative_mean_residual": -0.2883729294463204,
+        "output_shape": [
+          1,
+          2,
+          8,
+          16
+        ],
+        "output_strides": [
+          256,
+          128,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "fixed_batched",
+          "planned"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 36,
+          "pending_hidden_cloned_bytes": 9216,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 36,
+          "kv_projected_positions": 32,
+          "manual_kv_cache_updates": 32,
+          "lazy_projection_calls": 32,
+          "deferred_cache_updates": 32,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20
+        },
+        "fixed_batched": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 18,
+          "pending_hidden_cloned_bytes": 4608,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 36,
+          "shared_pending_reuses": 18,
+          "kv_projected_positions": 32,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 8,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20
+        },
+        "planned": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 18,
+          "pending_hidden_cloned_bytes": 4608,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 36,
+          "shared_pending_reuses": 18,
+          "kv_projected_positions": 32,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 8,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 955496,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "8": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20
+        }
+      },
+      "last_measured_stats": {
+        "planned": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 18,
+          "pending_hidden_cloned_bytes": 4608,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 36,
+          "shared_pending_reuses": 18,
+          "kv_projected_positions": 32,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 8,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 955496,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "8": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20,
+          "first_block_mlp_invocations": 21,
+          "decode_wall_seconds": 0.032429888990009204
+        },
+        "fixed_batched": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 18,
+          "pending_hidden_cloned_bytes": 4608,
+          "peak_pending_hidden_bytes": 2048,
+          "lazy_deferred_positions": 36,
+          "shared_pending_reuses": 18,
+          "kv_projected_positions": 32,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 8,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20,
+          "first_block_mlp_invocations": 21,
+          "decode_wall_seconds": 0.033094807993620634
+        },
+        "lazy": {
+          "first_attention_calls": 20,
+          "tap_reads": 20,
+          "head_probe_calls": 40,
+          "layerwise_decisions": 40,
+          "skipped_middle": 36,
+          "pending_hidden_clones": 36,
+          "pending_hidden_cloned_bytes": 9216,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 36,
+          "kv_projected_positions": 32,
+          "manual_kv_cache_updates": 32,
+          "lazy_projection_calls": 32,
+          "deferred_cache_updates": 32,
+          "lazy_reconstructed_positions": 32,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 20,
+          "first_block_mlp_invocations": 21,
+          "decode_wall_seconds": 0.037043844000436366
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 16,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 36,
+      "mask_sha256": "9be99fb1166fc3f48a1a51b6aff6441970abccc6e6c9002b15eec117fb1d3b04",
+      "replay_token_sha256": "31fae54f37c0bd027537314de97fc32a6fefa5ccc9f82f4ddd3bbc051aebbb9c",
+      "expected_reconstructed_positions": 64,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.0278762622245841e-07,
+            "rms_abs": 1.666418328389662e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 40,
+              "actual_key_length": 40,
+              "actual_value_length": 40,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.5825226165953133e-07,
+                "rms_abs": 1.5824880763518695e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.4344734385706452e-07,
+                "rms_abs": 2.3191314662161975e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.6350153705609356e-07,
+                "rms_abs": 1.634978120274733e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.5158634807552136e-07,
+                "rms_abs": 2.4492018156095378e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 40,
+              "actual_key_length": 40,
+              "actual_value_length": 40,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 5.01310734447871e-08,
+                "rms_abs": 5.0129902887137146e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.568167686462402e-08,
+                "relative_l2": 4.700079818283384e-08,
+                "rms_abs": 7.718607994844567e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 1.0278762622245841e-07,
+            "rms_abs": 1.666418328389662e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 40,
+              "actual_key_length": 40,
+              "actual_value_length": 40,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.5825226165953133e-07,
+                "rms_abs": 1.5824880763518695e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.1920928955078125e-07,
+                "relative_l2": 1.4344734385706452e-07,
+                "rms_abs": 2.3191314662161975e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 1.6350153705609356e-07,
+                "rms_abs": 1.634978120274733e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.5158634807552136e-07,
+                "rms_abs": 2.4492018156095378e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 40,
+              "actual_key_length": 40,
+              "actual_value_length": 40,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 5.01310734447871e-08,
+                "rms_abs": 5.0129902887137146e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.568167686462402e-08,
+                "relative_l2": 4.700079818283384e-08,
+                "rms_abs": 7.718607994844567e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.068577454003389,
+          "p10_s": 0.06715356319909915,
+          "p90_s": 0.07172726919525303,
+          "min_s": 0.06677521399979014,
+          "max_s": 0.0751533489965368,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.068577454003389,
+            0.06677521399979014,
+            0.06873932600137778,
+            0.06944321599439718,
+            0.0751533489965368,
+            0.06853558399598114,
+            0.0674057959986385
+          ],
+          "mean_s": 0.06923284842715864
+        },
+        "fixed_batched": {
+          "median_s": 0.059205313998973,
+          "p10_s": 0.05791975859901868,
+          "p90_s": 0.05999700080428738,
+          "min_s": 0.057493158004945144,
+          "max_s": 0.06023143700440414,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.0582041589950677,
+            0.057493158004945144,
+            0.05984071000420954,
+            0.05839597499289084,
+            0.059283369992044754,
+            0.059205313998973,
+            0.06023143700440414
+          ],
+          "mean_s": 0.05895058899893359
+        },
+        "planned": {
+          "median_s": 0.05819042801158503,
+          "p10_s": 0.05793592599511612,
+          "p90_s": 0.05916073020780459,
+          "min_s": 0.05771189500228502,
+          "max_s": 0.0594345450081164,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.0594345450081164,
+            0.05808527999033686,
+            0.05834404000779614,
+            0.05771189500228502,
+            0.058978187007596716,
+            0.05819042801158503,
+            0.058150223005213775
+          ],
+          "mean_s": 0.05841351400470428
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.1777810601828966,
+          "p10": 1.1521415283512777,
+          "p90": 1.2316670033420754,
+          "raw_paired_ratios": [
+            1.1538315636810887,
+            1.1496064753565611,
+            1.1781722004885604,
+            1.2032738829949645,
+            1.2742566838627414,
+            1.1777810601828966,
+            1.1591665949861425
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0118533621288772,
+          "p10": 0.9856029814003175,
+          "p90": 1.0297076154626352,
+          "raw_paired_ratios": [
+            0.979298470058437,
+            0.9898059889615713,
+            1.0256524916034853,
+            1.0118533621288772,
+            1.0051745060323527,
+            1.0174407719975167,
+            1.03579030125136
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.1777810601828966,
+          "p10": 1.1521415283512777,
+          "p90": 1.2316670033420754,
+          "raw_paired_ratios": [
+            1.1538315636810887,
+            1.1496064753565611,
+            1.1781722004885604,
+            1.2032738829949645,
+            1.2742566838627414,
+            1.1777810601828966,
+            1.1591665949861425
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0118533621288772,
+          "p10": 0.9856029814003175,
+          "p90": 1.0297076154626352,
+          "raw_paired_ratios": [
+            0.979298470058437,
+            0.9898059889615713,
+            1.0256524916034853,
+            1.0118533621288772,
+            1.0051745060323527,
+            1.0174407719975167,
+            1.03579030125136
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            16
+          ],
+          "predicted_cost_ns": 243306
+        },
+        "2": {
+          "chunks": [
+            16
+          ],
+          "predicted_cost_ns": 295815
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 0.9882854941511106,
+        "bootstrap_95_interval": [
+          0.974989100291288,
+          1.0102989991494429
+        ],
+        "raw_paired_ratios": [
+          1.0211391425336627,
+          1.0102989991494429,
+          0.974989100291288,
+          0.9882854941511106,
+          0.9948521316435116,
+          0.9828581943268543,
+          0.9654463831065796
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20265264,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 16,
+        "chunks": [
+          16
+        ],
+        "predicted_chunk_cost_ns": 243306,
+        "observed_chunk_loop": {
+          "mean_ns": 173901,
+          "median_ns": 166128,
+          "p10_ns": 162441,
+          "p90_ns": 191921,
+          "min_ns": 161875,
+          "max_ns": 220524,
+          "raw_ns": [
+            172852,
+            166128,
+            163709,
+            220524,
+            169399,
+            162819,
+            161875
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": -69405,
+        "relative_mean_residual": -0.2852580700845848,
+        "output_shape": [
+          1,
+          2,
+          16,
+          16
+        ],
+        "output_strides": [
+          512,
+          256,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "lazy",
+          "fixed_batched",
+          "planned"
+        ],
+        [
+          "lazy",
+          "fixed_batched",
+          "planned"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "lazy",
+          "fixed_batched",
+          "planned"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 68,
+          "pending_hidden_cloned_bytes": 17408,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 68,
+          "kv_projected_positions": 64,
+          "manual_kv_cache_updates": 64,
+          "lazy_projection_calls": 64,
+          "deferred_cache_updates": 64,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36
+        },
+        "fixed_batched": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 8704,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 68,
+          "shared_pending_reuses": 34,
+          "kv_projected_positions": 64,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 16,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36
+        },
+        "planned": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 8704,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 68,
+          "shared_pending_reuses": 34,
+          "kv_projected_positions": 64,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 16,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 1078242,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "16": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36
+        }
+      },
+      "last_measured_stats": {
+        "planned": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 8704,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 68,
+          "shared_pending_reuses": 34,
+          "kv_projected_positions": 64,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 16,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 1078242,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "16": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 0.058150223005213775
+        },
+        "fixed_batched": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 8704,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 68,
+          "shared_pending_reuses": 34,
+          "kv_projected_positions": 64,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 16,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 0.06023143700440414
+        },
+        "lazy": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 72,
+          "layerwise_decisions": 72,
+          "skipped_middle": 68,
+          "pending_hidden_clones": 68,
+          "pending_hidden_cloned_bytes": 17408,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 68,
+          "kv_projected_positions": 64,
+          "manual_kv_cache_updates": 64,
+          "lazy_projection_calls": 64,
+          "deferred_cache_updates": 64,
+          "lazy_reconstructed_positions": 64,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 0.0674057959986385
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 32,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 4,
+      "decode_tokens": 68,
+      "mask_sha256": "6d50e9846adbfd49de071b591a4c9d4189c73ba58fbe7635ef1bc6af6773c360",
+      "replay_token_sha256": "889cdc184570de95ac42af319b4b9d364d922a2023c5d655b1f181a538cb822a",
+      "expected_reconstructed_positions": 128,
+      "expected_pending_positions": 4,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 8.550684976946778e-08,
+            "rms_abs": 1.3633741404861782e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 72,
+              "actual_key_length": 72,
+              "actual_value_length": 72,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 70,
+              "actual_key_length": 70,
+              "actual_value_length": 70,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.5948363997878465e-07,
+                "rms_abs": 1.594801781773705e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.341104507446289e-07,
+                "relative_l2": 1.530621368389041e-07,
+                "rms_abs": 2.5097300475173297e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 70,
+              "actual_key_length": 70,
+              "actual_value_length": 70,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.6745773123589584e-07,
+                "rms_abs": 1.6745396983803953e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.5501998077077508e-07,
+                "rms_abs": 2.5125754077139748e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 72,
+              "actual_key_length": 72,
+              "actual_value_length": 72,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 3.378017707310198e-08,
+                "rms_abs": 3.3779400100986804e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 6.51925802230835e-08,
+                "relative_l2": 2.659178993958024e-08,
+                "rms_abs": 4.3757382986087665e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.0002,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 1.1920928955078125e-07,
+            "relative_l2": 8.550684976946778e-08,
+            "rms_abs": 1.3633741404861782e-08
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 72,
+              "actual_key_length": 72,
+              "actual_value_length": 72,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 70,
+              "actual_key_length": 70,
+              "actual_value_length": 70,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.5948363997878465e-07,
+                "rms_abs": 1.594801781773705e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.341104507446289e-07,
+                "relative_l2": 1.530621368389041e-07,
+                "rms_abs": 2.5097300475173297e-08
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 70,
+              "actual_key_length": 70,
+              "actual_value_length": 70,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 8.344650268554688e-07,
+                "relative_l2": 1.6745773123589584e-07,
+                "rms_abs": 1.6745396983803953e-07
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 1.4901161193847656e-07,
+                "relative_l2": 1.5501998077077508e-07,
+                "rms_abs": 2.5125754077139748e-08
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 72,
+              "actual_key_length": 72,
+              "actual_value_length": 72,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 7.152557373046875e-07,
+                "relative_l2": 3.378017707310198e-08,
+                "rms_abs": 3.3779400100986804e-08
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 6.51925802230835e-08,
+                "relative_l2": 2.659178993958024e-08,
+                "rms_abs": 4.3757382986087665e-09
+              }
+            }
+          ],
+          "max_abs_cache": 8.344650268554688e-07,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 4,
+          "actual_pending": 4,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 0.13223810800991487,
+          "p10_s": 0.130027543604956,
+          "p90_s": 0.13308869440224952,
+          "min_s": 0.12875622400315478,
+          "max_s": 0.13336499499564525,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.13336499499564525,
+            0.12875622400315478,
+            0.13277517100505065,
+            0.13290449400665238,
+            0.13087509000615682,
+            0.13223810800991487,
+            0.13196228700689971
+          ],
+          "mean_s": 0.13183948129049636
+        },
+        "fixed_batched": {
+          "median_s": 0.1123109929903876,
+          "p10_s": 0.10910050280508585,
+          "p90_s": 0.11628528019646182,
+          "min_s": 0.10852149499987718,
+          "max_s": 0.11987585900351405,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.1123109929903876,
+            0.11987585900351405,
+            0.11084012399078347,
+            0.10852149499987718,
+            0.11231795699859504,
+            0.11389156099176034,
+            0.1094865080085583
+          ],
+          "mean_s": 0.112463499569068
+        },
+        "planned": {
+          "median_s": 0.10841897199861705,
+          "p10_s": 0.10815030660596676,
+          "p90_s": 0.12396149679552765,
+          "min_s": 0.10793955301051028,
+          "max_s": 0.13629235900589265,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.10835433400643524,
+            0.10793955301051028,
+            0.10847623099107295,
+            0.13629235900589265,
+            0.10829080900293775,
+            0.11574092198861763,
+            0.10841897199861705
+          ],
+          "mean_s": 0.11335902571486908
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.2085521496344755,
+          "p10": 1.07557834390048,
+          "p90": 1.2267306194664582,
+          "raw_paired_ratios": [
+            1.2308228943359534,
+            1.1928548934292653,
+            1.224002436220128,
+            0.9751426637270708,
+            1.2085521496344755,
+            1.142535464016086,
+            1.2171512473719357
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0217918061690865,
+          "p10": 0.9089091244324269,
+          "p90": 1.0665462606834166,
+          "raw_paired_ratios": [
+            1.036515927306769,
+            1.1105832446039638,
+            1.0217918061690865,
+            0.7962404920673888,
+            1.0371882714030518,
+            0.984021546009119,
+            1.009846394872245
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.2085521496344755,
+          "p10": 1.07557834390048,
+          "p90": 1.2267306194664582,
+          "raw_paired_ratios": [
+            1.2308228943359534,
+            1.1928548934292653,
+            1.224002436220128,
+            0.9751426637270708,
+            1.2085521496344755,
+            1.142535464016086,
+            1.2171512473719357
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0217918061690865,
+          "p10": 0.9089091244324269,
+          "p90": 1.0665462606834166,
+          "raw_paired_ratios": [
+            1.036515927306769,
+            1.1105832446039638,
+            1.0217918061690865,
+            0.7962404920673888,
+            1.0371882714030518,
+            0.984021546009119,
+            1.009846394872245
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            32
+          ],
+          "predicted_cost_ns": 237410
+        },
+        "2": {
+          "chunks": [
+            32
+          ],
+          "predicted_cost_ns": 257126
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 0.9786729487968898,
+        "bootstrap_95_interval": [
+          0.9641451099782054,
+          1.0162379106999075
+        ],
+        "raw_paired_ratios": [
+          0.9647705101824626,
+          0.9004277750981216,
+          0.9786729487968898,
+          1.255901966758262,
+          0.9641451099782054,
+          1.0162379106999075,
+          0.9902496113050039
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20266273,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 32,
+        "chunks": [
+          32
+        ],
+        "predicted_chunk_cost_ns": 237410,
+        "observed_chunk_loop": {
+          "mean_ns": 199099,
+          "median_ns": 199046,
+          "p10_ns": 177048,
+          "p90_ns": 230187,
+          "min_ns": 173662,
+          "max_ns": 232337,
+          "raw_ns": [
+            200179,
+            232337,
+            199046,
+            179306,
+            173662,
+            180408,
+            228754
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": -38311,
+        "relative_mean_residual": -0.16137062465776508,
+        "output_shape": [
+          1,
+          2,
+          32,
+          16
+        ],
+        "output_strides": [
+          1024,
+          512,
+          16,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 132,
+          "pending_hidden_cloned_bytes": 33792,
+          "peak_pending_hidden_bytes": 16384,
+          "lazy_deferred_positions": 132,
+          "kv_projected_positions": 128,
+          "manual_kv_cache_updates": 128,
+          "lazy_projection_calls": 128,
+          "deferred_cache_updates": 128,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68
+        },
+        "fixed_batched": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 16896,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 132,
+          "shared_pending_reuses": 66,
+          "kv_projected_positions": 128,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 32,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68
+        },
+        "planned": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 16896,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 132,
+          "shared_pending_reuses": 66,
+          "kv_projected_positions": 128,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 32,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 989072,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "32": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68
+        }
+      },
+      "last_measured_stats": {
+        "fixed_batched": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 16896,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 132,
+          "shared_pending_reuses": 66,
+          "kv_projected_positions": 128,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 32,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 0.1094865080085583
+        },
+        "lazy": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 132,
+          "pending_hidden_cloned_bytes": 33792,
+          "peak_pending_hidden_bytes": 16384,
+          "lazy_deferred_positions": 132,
+          "kv_projected_positions": 128,
+          "manual_kv_cache_updates": 128,
+          "lazy_projection_calls": 128,
+          "deferred_cache_updates": 128,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 1024,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 0.13196228700689971
+        },
+        "planned": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 136,
+          "layerwise_decisions": 136,
+          "skipped_middle": 132,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 16896,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 132,
+          "shared_pending_reuses": 66,
+          "kv_projected_positions": 128,
+          "lazy_projection_calls": 4,
+          "lazy_batched_projection_calls": 4,
+          "largest_projection_batch": 32,
+          "planned_materializations": 4,
+          "planned_cost_ns_sum": 989072,
+          "manual_kv_cache_updates": 4,
+          "deferred_cache_updates": 4,
+          "lazy_reconstructed_positions": 128,
+          "lazy_materialization_calls": 4,
+          "executed_middle": 4,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "kv_planner": {
+            "profile_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 128,
+            "budgets_bytes": {
+              "1": 113280,
+              "2": 113280
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "32": 4
+          },
+          "pending_hidden_bytes_at_end": 512,
+          "pending_positions_at_end": 4,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 0.10841897199861705
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    }
+  ],
+  "held_out": {
+    "calibration_timings_reused": false,
+    "token_shift": 11,
+    "prompt_token_sha256": "d90ce4157e92eede143c6d962a5d3a023342e890be95959b611dff0d5fc62a8a",
+    "scope": "new replay/timing observations; controlled forced masks, not held-out task quality"
+  },
+  "clock_before": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_clock_locked": false,
+    "cpu_clock_note": "uncontrolled; snapshot frequencies do not describe all trials",
+    "cpu_mhz_snapshot": {
+      "median": 2300.0,
+      "min": 2300.0,
+      "max": 2300.0
+    },
+    "gpu_clock_locked": false,
+    "gpu_clock_snapshot": null,
+    "gpu_clock_note": "uncontrolled; snapshots do not establish clocks during trials"
+  },
+  "clock_after": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_clock_locked": false,
+    "cpu_clock_note": "uncontrolled; snapshot frequencies do not describe all trials",
+    "cpu_mhz_snapshot": {
+      "median": 2300.0,
+      "min": 2300.0,
+      "max": 2300.0
+    },
+    "gpu_clock_locked": false,
+    "gpu_clock_snapshot": null,
+    "gpu_clock_note": "uncontrolled; snapshots do not establish clocks during trials"
+  },
+  "uncertainty": "unfixed clocks, OS/allocator/kernel state, finite repetitions and correlated samples; p10/p90 are empirical spreads, not confidence intervals",
+  "claim_scope": "observed fixed-mask decoder replays on the declared hardware only; no learned-policy/serving/quality guarantee"
+}

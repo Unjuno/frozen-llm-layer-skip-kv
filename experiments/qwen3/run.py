@@ -28,6 +28,7 @@ from transformers.utils import is_offline_mode
 from frozen_skip.qwen3_reference import (
     Qwen3ReferenceRouter, initialize_mask_head, make_mask_head,
 )
+from frozen_skip.kv_planner import load_bound_planner
 
 
 ROUTING_MODES = ("layerwise", "early_global")
@@ -55,6 +56,82 @@ def nonnegative_finite_float(value):
     if not math.isfinite(result) or result < 0:
         raise argparse.ArgumentTypeError("must be finite and nonnegative")
     return result
+
+
+def add_kv_plan_arguments(parser):
+    parser.add_argument("--kv-plan-profile", default=None,
+                        help="Measured K/V cost JSON; requires --kv-mode batched and matching runtime")
+    parser.add_argument("--kv-workspace-budget-bytes", type=positive_int, default=None,
+                        help="Planner scratch budget per projection; excludes retained backlog and full output buffers")
+    parser.add_argument("--kv-plan-max-tokens", type=positive_int, default=128,
+                        help="Maximum pending positions covered by the finite planner table")
+    parser.add_argument("--kv-cost-objective", choices=["mean", "p90"], default="mean",
+                        help="Additive measured per-chunk cost; p90 is not an end-to-end percentile guarantee")
+
+
+def validate_kv_plan_args(args):
+    profile = getattr(args, "kv_plan_profile", None)
+    if profile and args.kv_mode != "batched":
+        raise ValueError("--kv-plan-profile requires --kv-mode batched")
+    if getattr(args, "kv_workspace_budget_bytes", None) is not None and not profile:
+        raise ValueError("--kv-workspace-budget-bytes requires --kv-plan-profile")
+
+
+def bind_kv_planner(model, args):
+    """Bind a measured profile once per model, then reuse its precomputed plans."""
+    validate_kv_plan_args(args)
+    profile = getattr(args, "kv_plan_profile", None)
+    if not profile:
+        return None
+    key = (str(Path(profile).expanduser().resolve()),
+           getattr(args, "kv_workspace_budget_bytes", None),
+           getattr(args, "kv_plan_max_tokens", 128),
+           getattr(args, "kv_chunk_size", 128),
+           getattr(args, "kv_cost_objective", "mean"))
+    cached = getattr(model, "_frozen_skip_bound_planner", None)
+    if cached is not None:
+        if cached[0] != key:
+            raise ValueError("K/V planner configuration changed for an already bound model")
+        return cached[1]
+    planner = load_bound_planner(
+        key[0], model, budget_bytes=key[1], max_tokens=key[2],
+        max_chunk_size=key[3], objective=key[4])
+    model._frozen_skip_bound_planner = (key, planner)
+    return planner
+
+
+def kv_execution_config(args, planner=None):
+    """Serializable execution settings; the planner hash binds measured contents."""
+    profile = getattr(args, "kv_plan_profile", None)
+    return {
+        "kv_mode": getattr(args, "kv_mode", "eager"),
+        "kv_chunk_size": getattr(args, "kv_chunk_size", 128),
+        "kv_plan_profile": str(Path(profile).expanduser().resolve()) if profile else None,
+        "kv_workspace_budget_bytes": getattr(args, "kv_workspace_budget_bytes", None),
+        "kv_plan_max_tokens": getattr(args, "kv_plan_max_tokens", 128),
+        "kv_cost_objective": getattr(args, "kv_cost_objective", "mean"),
+        "kv_planner": planner.metadata() if planner is not None else None,
+    }
+
+
+def checkpoint_kv_compatibility(checkpoint, args, planner=None):
+    """Record execution changes without declaring head weights incompatible.
+
+    Different exact-cache implementations can load the same head, but numerical
+    differences can affect routing near thresholds; matching is not validation.
+    """
+    current = kv_execution_config(args, planner)
+    recorded = {key: checkpoint.get("training_" + key) for key in current}
+    known = "training_kv_mode" in checkpoint and "training_kv_chunk_size" in checkpoint
+    # Profile locations can move without changing their measured contents.
+    fields = ("kv_mode", "kv_chunk_size", "kv_planner")
+    differences = [key for key in fields if recorded[key] != current[key]] if known else []
+    return {
+        "status": ("LEGACY_CONFIGURATION_UNKNOWN" if not known else
+                   "CHANGED_EXECUTION_CONFIGURATION" if differences else "MATCH"),
+        "changed_fields": differences, "training": recorded, "evaluation": current,
+        "scope": "execution metadata comparison only; not a numerical equivalence certificate",
+    }
 
 
 def default_device(value):
@@ -124,10 +201,13 @@ def load_model(args):
         p.requires_grad_(False)
     assert getattr(model.config, "_attn_implementation") == "eager"
     assert len(model.model.layers) >= 3
+    model._frozen_skip_identity = {"model_id": args.model, "revision": revision,
+                                   "seed": args.seed if args.model == "synthetic" else None}
     return model, tokenizer, input_ids, revision, device, dtype
 
 
 def metadata(model, args, revision, device, dtype):
+    planner = bind_kv_planner(model, args)
     return {
         "datetime_utc": __import__("datetime").datetime.now(
             __import__("datetime").timezone.utc).isoformat(),
@@ -147,7 +227,7 @@ def metadata(model, args, revision, device, dtype):
         "head_architecture": HEAD_ARCHITECTURES[getattr(args, "routing", "layerwise")],
         "kv_mode": getattr(args, "kv_mode", "eager"),
         "lazy_reconstruction": LAZY_RECONSTRUCTIONS[getattr(args, "kv_mode", "eager")],
-        "kv_chunk_size": getattr(args, "kv_chunk_size", 128),
+        **kv_execution_config(args, planner),
         "input_features": ("first_attention_tap + current_pre_layer_hidden"
                            if getattr(args, "routing", "layerwise") == "layerwise"
                            else "first_attention_tap_only"),
@@ -197,7 +277,8 @@ def sync(device):
 
 def run_fixed(model, prompt, tokens, masks=None, mode="eager",
               head_probe=False, tap="post_residual", measure=False,
-              routing="layerwise", head=None, deterministic=True, kv_chunk_size=128):
+              routing="layerwise", head=None, deterministic=True, kv_chunk_size=128,
+              kv_planner=None):
     """Replay identical tokens with native, forced-mask, or head-selected routing.
 
     With neither masks nor head this is the native path. A supplied head makes
@@ -221,7 +302,8 @@ def run_fixed(model, prompt, tokens, masks=None, mode="eager",
                 p.requires_grad_(False)
         router = Qwen3ReferenceRouter(model, head=head, mode=mode, tap=tap,
                                      routing=routing, deterministic=deterministic,
-                                     kv_chunk_size=kv_chunk_size)
+                                     kv_chunk_size=kv_chunk_size,
+                                     kv_planner=kv_planner if mode == "batched" else None)
     try:
         with torch.no_grad():
             # Prefill all layers once. Do NOT route during prefill.
@@ -281,6 +363,7 @@ def logit_difference(reference, actual):
 
 
 def verify(model, prompt, revision, device, dtype, args):
+    planner = bind_kv_planner(model, args)
     tokens = replay_tokens(model, prompt, args.decode_steps)
     nmid = len(model.model.layers) - 2
     default_tol = 5e-2 if dtype in (torch.float16, torch.bfloat16) else 2e-4
@@ -302,6 +385,7 @@ def verify(model, prompt, revision, device, dtype, args):
     mlp_pass = astats["first_block_mlp_invocations"] == len(tokens) + 1
     rows = []
     batched_rows = []
+    planned_rows = []
     for name, masks in mask_cases(nmid, len(tokens)).items():
         eager, es = run_fixed(model, prompt, tokens, masks, mode="eager", tap=args.tap,
                              routing=args.routing, kv_chunk_size=chunk_size)
@@ -334,6 +418,19 @@ def verify(model, prompt, revision, device, dtype, args):
                                  "masks_match": masks_match,
                                  "expected_pending": missing,
                                  "batched_stats": bs})
+        if planner is not None:
+            planned, ps = run_fixed(
+                model, prompt, tokens, masks, mode="batched", tap=args.tap,
+                routing=args.routing, kv_chunk_size=chunk_size, kv_planner=planner)
+            planned_differences = logit_difference(eager, planned)
+            masks_match = es["executed_masks"] == ps["executed_masks"]
+            planned_rows.append({
+                "case": name,
+                "pass": (planned_differences["max_abs_logit_diff"] <= tol
+                         and ps["pending_positions_at_end"] == missing and masks_match),
+                **planned_differences, "masks_match": masks_match,
+                "expected_pending": missing, "batched_stats": ps,
+            })
     # Exercise actual feature-conditioned decisions too. These randomly
     # initialized weights test execution semantics, not a learned quality gain.
     head = make_mask_head(model.config.hidden_size, len(model.model.layers),
@@ -366,11 +463,33 @@ def verify(model, prompt, revision, device, dtype, args):
         }
     batched_pass = (not check_batched or
                     (all(row["pass"] for row in batched_rows) and batched_policy["pass"]))
+    planned_policy = None
+    if planner is not None:
+        pp, pps = run_fixed(
+            model, prompt, tokens, head=head, mode="batched", tap=args.tap,
+            routing=args.routing, kv_chunk_size=chunk_size, kv_planner=planner)
+        planned_differences = logit_difference(pe, pp)
+        masks_match = pes["executed_masks"] == pps["executed_masks"]
+        planned_policy = {
+            "pass": (planned_differences["max_abs_logit_diff"] <= tol and masks_match
+                     and pps["head_policy_calls"] == expected_calls),
+            **planned_differences, "masks_match": masks_match,
+            "head_policy_calls": pps["head_policy_calls"],
+            "expected_head_calls": expected_calls,
+            "executed_masks": pps["executed_masks"],
+            "head_status": "randomly_initialized_execution_check_only",
+            "batched_stats": pps,
+        }
+    planned_pass = (planner is None or
+                    (all(row["pass"] for row in planned_rows) and planned_policy["pass"]))
     result = {
-        "status": "PASS" if all_on_pass and mlp_pass and policy_pass and batched_pass
+        "status": "PASS" if all_on_pass and mlp_pass and policy_pass and batched_pass and planned_pass
                   and all(x["pass"] for x in rows)
                   else "FAIL",
         "environment": metadata(model, args, revision, device, dtype),
+        "planned_batched_checked": planner is not None,
+        "eager_vs_planned_batched_fixed_replay": planned_rows,
+        "feature_selected_eager_vs_planned_batched": planned_policy,
         "native_vs_masked_all_on": {"pass": all_on_pass,
                                     "max_abs_logits": full_delta,
                                     "first_attention_calls": astats.get("first_attention_calls", 0),
@@ -402,11 +521,12 @@ def verify(model, prompt, revision, device, dtype, args):
 
 def benchmark(model, prompt, revision, device, dtype, args):
     # This is a REFERENCE Python dispatcher; includes CPU branching overhead.
+    planner = bind_kv_planner(model, args)
     tokens = replay_tokens(model, prompt, args.decode_steps)
     nmid = len(model.model.layers) - 2
     cases = mask_cases(nmid, len(tokens))
     result_rows = []
-    for label, masks, mode in [
+    executions = [
         ("native", None, "eager"),
         ("all_on", cases["all_on"], "eager"),
         ("fixed_skip", cases["single_skip"], "eager"),
@@ -416,21 +536,28 @@ def benchmark(model, prompt, revision, device, dtype, args):
         ("burst_eager", cases["off_then_resume"], "eager"),
         ("burst_lazy", cases["off_then_resume"], "lazy"),
         ("burst_batched", cases["off_then_resume"], "batched"),
-    ]:
+    ]
+    if planner is not None:
+        executions += [("dynamic_planned_batched", cases["alternating"], "batched"),
+                       ("burst_planned_batched", cases["off_then_resume"], "batched")]
+    for label, masks, mode in executions:
+        selected_planner = planner if "planned_batched" in label else None
         for _ in range(args.warmup):
             run_fixed(model, prompt, tokens, masks, mode=mode, tap=args.tap,
                       head_probe=masks is not None, measure=True, routing=args.routing,
-                      kv_chunk_size=args.kv_chunk_size)
+                      kv_chunk_size=args.kv_chunk_size, kv_planner=selected_planner)
         times = []
         for _ in range(args.repeat):
             _, stats = run_fixed(model, prompt, tokens, masks, mode=mode,
                                  tap=args.tap, measure=True, head_probe=masks is not None,
-                                 routing=args.routing, kv_chunk_size=args.kv_chunk_size)
+                                 routing=args.routing, kv_chunk_size=args.kv_chunk_size,
+                                 kv_planner=selected_planner)
             times.append(stats["decode_wall_seconds"])
         result_rows.append({
             "mode": label, "median_s": statistics.median(times),
             "min_s": min(times), "max_s": max(times),
             "kv_mode": mode, "kv_chunk_size": args.kv_chunk_size,
+            "kv_planner": selected_planner.metadata() if selected_planner is not None else None,
             "individual_wall_seconds": times})
     save_json(args.output, {
         "status": "MEASURED_CPU_WALL" if device.type == "cpu" else "MEASURED_GPU_WALL",
@@ -451,7 +578,8 @@ def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
     controller = Qwen3ReferenceRouter(
         model, head=head, mode=args.kv_mode, tap=args.tap,
         exploration=args.exploration, routing=args.routing,
-        kv_chunk_size=getattr(args, "kv_chunk_size", 128))
+        kv_chunk_size=getattr(args, "kv_chunk_size", 128),
+        kv_planner=bind_kv_planner(model, args))
     ids = []
     with torch.no_grad():
         initial = model(input_ids=input_ids, past_key_values=cache,
@@ -517,8 +645,8 @@ def head_checkpoint(head, model, args, revision, **extra):
         "num_layers": len(model.model.layers), "tap": args.tap,
         "model_id": args.model, "model_revision": revision,
         "head_state_dict": head.state_dict(),
-        "training_kv_mode": args.kv_mode,
-        "training_kv_chunk_size": getattr(args, "kv_chunk_size", 128),
+        **{"training_" + key: value for key, value in
+           kv_execution_config(args, bind_kv_planner(model, args)).items()},
         "training_lazy_reconstruction": LAZY_RECONSTRUCTIONS[args.kv_mode],
         **extra,
     }
@@ -566,6 +694,7 @@ def write_head_checkpoint(path, payload):
 
 
 def train(model, tokenizer, revision, device, dtype, args):
+    bind_kv_planner(model, args)
     if tokenizer is None:
         raise ValueError("Training requires a real checkpoint and tokenizer")
     if not args.dataset:
@@ -663,6 +792,7 @@ def smoke_train(model, prompt, revision, device, dtype, args):
     """
     if args.model != "synthetic":
         raise ValueError("smoke-train is restricted to the random synthetic model")
+    planner = bind_kv_planner(model, args)
     if args.rollouts < 2 or args.max_new_tokens < 2:
         raise ValueError("smoke-train needs >=2 rollouts and >=2 generated tokens")
     if Path(args.checkpoint).exists():
@@ -722,10 +852,12 @@ def smoke_train(model, prompt, revision, device, dtype, args):
     tokens = replay_tokens(model, prompt, args.decode_steps)
     before, bs = run_fixed(model, prompt, tokens, head=head, tap=args.tap,
                            mode=args.kv_mode, routing=args.routing,
-                           kv_chunk_size=getattr(args, "kv_chunk_size", 128))
+                           kv_chunk_size=getattr(args, "kv_chunk_size", 128),
+                           kv_planner=planner)
     after, afs = run_fixed(model, prompt, tokens, head=restored, tap=args.tap,
                            mode=args.kv_mode, routing=args.routing,
-                           kv_chunk_size=getattr(args, "kv_chunk_size", 128))
+                           kv_chunk_size=getattr(args, "kv_chunk_size", 128),
+                           kv_planner=planner)
     difference = float((before - after).abs().max())
     if difference != 0 or bs["executed_masks"] != afs["executed_masks"]:
         raise RuntimeError("Head checkpoint roundtrip changed routed execution")
@@ -764,6 +896,7 @@ def make_parser():
                    help="eager, per-position lazy reference, or pooled batched KV; verify always checks reference")
     p.add_argument("--kv-chunk-size", type=positive_int, default=128,
                    help="Maximum pending positions per batched projection; does not bound retained backlog")
+    add_kv_plan_arguments(p)
     p.add_argument("--prompt", default="Reply with one integer only. What is 3 + 4?")
     p.add_argument("--decode-steps", type=int, default=6)
     p.add_argument("--seed", type=int, default=20261125)
@@ -793,9 +926,14 @@ def main():
         p.error("decode-steps must be >=2, repeat must be >=1")
     if args.device == "cuda" and not torch.cuda.is_available():
         p.error("CUDA requested but unavailable")
+    try:
+        validate_kv_plan_args(args)
+    except ValueError as error:
+        p.error(str(error))
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     model, tok, prompt, rev, device, dtype = load_model(args)
+    bind_kv_planner(model, args)
     if args.command == "verify":
         verify(model, prompt, rev, device, dtype, args)
     elif args.command == "bench":

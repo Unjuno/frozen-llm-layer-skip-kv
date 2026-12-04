@@ -1,0 +1,2440 @@
+{
+  "status": "PASS_NUMERIC_AND_MEASURED",
+  "execution_kind": "CPU",
+  "runtime": {
+    "identity": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "seed": null
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "device": "cpu",
+    "dtype": "torch.bfloat16",
+    "hardware": {
+      "name": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "capability": "AVX512"
+    },
+    "threads": 1,
+    "interop_threads": 9,
+    "cuda_version": null,
+    "torch_build_sha256": "137f019a8dafd1b6c9f19db31ada87008e425c9e1eb05fb3fec5f8ee0d85e309",
+    "batch": 1,
+    "saved_input_layout": "one contiguous (1,1,hidden) clone per position",
+    "output_layout": "contiguous (1,kv_heads,pending,head_dim) copy destination",
+    "cache": "transformers.DynamicCache full_attention",
+    "autocast_enabled": false,
+    "float32_matmul_precision": "highest",
+    "allow_tf32": false,
+    "allow_fp16_reduced_precision_reduction": true,
+    "allow_bf16_reduced_precision_reduction": true,
+    "mkldnn_enabled": true,
+    "attention_backend": "eager",
+    "rope_type": "default",
+    "layer_specs": [
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      },
+      {
+        "k_shape": [
+          1024,
+          1024
+        ],
+        "v_shape": [
+          1024,
+          1024
+        ],
+        "head_dim": 128,
+        "input_norm_eps": 1e-06,
+        "key_norm_eps": 1e-06
+      }
+    ],
+    "executor_sha256": "47850b440b2e86eacf0bc338971e571b2d1f4333a3628f9613de22741b13fb94",
+    "kernel_contract": "pack_norm_kv_rope_copy_v1"
+  },
+  "planner": {
+    "profile_sha256": "d2b9c5201d568ac01f705d053a2fe723037aa75795ece4d3349df1d546d6c326",
+    "objective": "mean",
+    "max_tokens": 128,
+    "kernel_contract": "pack_norm_kv_rope_copy_v1",
+    "max_chunk_size": 7,
+    "budgets_bytes": {
+      "1": 400000,
+      "2": 400000,
+      "3": 400000,
+      "4": 400000,
+      "5": 400000,
+      "6": 400000,
+      "7": 400000,
+      "8": 400000,
+      "9": 400000,
+      "10": 400000,
+      "11": 400000,
+      "12": 400000,
+      "13": 400000,
+      "14": 400000,
+      "15": 400000,
+      "16": 400000,
+      "17": 400000,
+      "18": 400000,
+      "19": 400000,
+      "20": 400000,
+      "21": 400000,
+      "22": 400000,
+      "23": 400000,
+      "24": 400000,
+      "25": 400000,
+      "26": 400000
+    },
+    "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+  },
+  "configuration": {
+    "profile": "results/mathematical_kv_2026-12-05/profile_real_bf16.json",
+    "model": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cpu",
+    "dtype": "bfloat16",
+    "prompt": "Compute 8 minus 3. Reply with the number.",
+    "token_shift": 11,
+    "backlogs": [
+      32
+    ],
+    "cycles": 1,
+    "tail": 2,
+    "kv_chunk_size": 7,
+    "budget_bytes": 400000,
+    "max_tokens": 128,
+    "objective": "mean",
+    "warmup": 2,
+    "repeat": 7,
+    "flush_diagnostics": true,
+    "flush_diagnostic_layer": 1,
+    "threads": 1,
+    "seed": 20261205,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "output": "results/mathematical_kv_2026-12-05/bench_real_bf16_budget400k.json"
+  },
+  "source": {
+    "file_sha256": {
+      "experiments/qwen3/calibrate_kv.py": "c7d5d5e70aad717abdf03295737b7425fce436ac26184f82ae1d91c30c334cba",
+      "src/frozen_skip/qwen3_reference.py": "47850b440b2e86eacf0bc338971e571b2d1f4333a3628f9613de22741b13fb94",
+      "src/frozen_skip/kv_planner.py": "9df2784a5a79657940eacdbd8c70d1e8d6b0bd32061438cd7de53a48989a0f5e",
+      "experiments/qwen3/run.py": "2b82ef9d40bde7926d17a863d4c3bec8cef02c5270cf18343cb1f1703e053538",
+      "experiments/qwen3/bench_pooled_kv.py": "4e575ceca2bf7367859128a0a1f938b3a4e5573aef3d0ffbae158f9d6a0fccdf",
+      "experiments/qwen3/bench_kv_planner.py": "9a79316f614888348d7130d16abd90c5338affdd1b385999bc7ab024cea5d12f"
+    },
+    "commit": "5098c3bc0059a88448c42b333a1bcc16e653c899",
+    "worktree_dirty": true
+  },
+  "rows": [
+    {
+      "backlog_per_resume": 32,
+      "cycles": 1,
+      "unused_tail": 2,
+      "prompt_tokens": 24,
+      "decode_tokens": 35,
+      "mask_sha256": "f95ca4a22412ff38a972649c3a15dc6bad78c651d49e3408ea3be0059dae8205",
+      "replay_token_sha256": "f7fa72bd7ee963d3b0a859cdb28136b0b98eec15fa4e88299fe0ae1e988bc1af",
+      "expected_reconstructed_positions": 832,
+      "expected_pending_positions": 52,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "fixed_batched_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 59,
+              "actual_key_length": 59,
+              "actual_value_length": 59,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 59,
+              "actual_key_length": 59,
+              "actual_value_length": 59,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "planned_vs_lazy": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 59,
+              "actual_key_length": 59,
+              "actual_value_length": 59,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 57,
+              "actual_key_length": 57,
+              "actual_value_length": 57,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 59,
+              "actual_key_length": 59,
+              "actual_value_length": 59,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "whole decode replay including saving, projection, copy, cache append and head probes; excludes prefill/load/planner binding",
+      "timings": {
+        "lazy": {
+          "median_s": 3.5308633940003347,
+          "p10_s": 3.311650232397369,
+          "p90_s": 5.555733871803387,
+          "min_s": 3.151453226993908,
+          "max_s": 6.0030119340081,
+          "trials": 7,
+          "raw_wall_seconds": [
+            3.4184482359996764,
+            3.151453226993908,
+            3.5308633940003347,
+            3.5019531150028342,
+            3.6010709309921367,
+            5.2575484970002435,
+            6.0030119340081
+          ],
+          "mean_s": 4.066335619142462
+        },
+        "fixed_batched": {
+          "median_s": 3.3507400740054436,
+          "p10_s": 2.70875164619938,
+          "p90_s": 3.6984479135979202,
+          "min_s": 2.6848777320119552,
+          "max_s": 4.066003769999952,
+          "trials": 7,
+          "raw_wall_seconds": [
+            2.6848777320119552,
+            4.066003769999952,
+            3.4163045059976866,
+            2.7246675889909966,
+            3.3507400740054436,
+            2.829921945987735,
+            3.4534106759965653
+          ],
+          "mean_s": 3.2179894704271907
+        },
+        "planned": {
+          "median_s": 2.927593482992961,
+          "p10_s": 2.5981811496050797,
+          "p90_s": 3.6260632997960784,
+          "min_s": 2.559215661007329,
+          "max_s": 3.9632697600027313,
+          "trials": 7,
+          "raw_wall_seconds": [
+            2.62415814200358,
+            2.559215661007329,
+            3.9632697600027313,
+            2.927593482992961,
+            2.899948377002147,
+            3.2233250949939247,
+            3.401258992991643
+          ],
+          "mean_s": 3.0855385015706167
+        }
+      },
+      "observed_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.2417707016960016,
+          "p10": 1.074071612757968,
+          "p90": 1.6846321044638586,
+          "raw_paired_ratios": [
+            1.3026837755249177,
+            1.231413700302799,
+            0.8908965596119053,
+            1.196188314855343,
+            1.2417707016960016,
+            1.6310947056397216,
+            1.764938202700064
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0153330525879922,
+          "p10": 0.8715672505429374,
+          "p90": 1.3287767054176172,
+          "raw_paired_ratios": [
+            1.0231386931437048,
+            1.588769493696963,
+            0.8619914143808702,
+            0.9306850848040188,
+            1.155448179898053,
+            0.8779511413176488,
+            1.0153330525879922
+          ]
+        }
+      },
+      "validated_baseline_over_planned_ratios": {
+        "lazy": {
+          "median": 1.2417707016960016,
+          "p10": 1.074071612757968,
+          "p90": 1.6846321044638586,
+          "raw_paired_ratios": [
+            1.3026837755249177,
+            1.231413700302799,
+            0.8908965596119053,
+            1.196188314855343,
+            1.2417707016960016,
+            1.6310947056397216,
+            1.764938202700064
+          ]
+        },
+        "fixed_batched": {
+          "median": 1.0153330525879922,
+          "p10": 0.8715672505429374,
+          "p90": 1.3287767054176172,
+          "raw_paired_ratios": [
+            1.0231386931437048,
+            1.588769493696963,
+            0.8619914143808702,
+            0.9306850848040188,
+            1.155448179898053,
+            0.8779511413176488,
+            1.0153330525879922
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than one means planned is faster on these observations; no validated ratio on numeric failure",
+      "plans": {
+        "1": {
+          "chunks": [
+            7,
+            7,
+            7,
+            6,
+            5
+          ],
+          "predicted_cost_ns": 6570579
+        },
+        "2": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6665668
+        },
+        "3": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 7535566
+        },
+        "4": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6664567
+        },
+        "5": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 7553791
+        },
+        "6": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6331184
+        },
+        "7": {
+          "chunks": [
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "predicted_cost_ns": 6098515
+        },
+        "8": {
+          "chunks": [
+            7,
+            7,
+            7,
+            6,
+            5
+          ],
+          "predicted_cost_ns": 7334063
+        },
+        "9": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 7370950
+        },
+        "10": {
+          "chunks": [
+            7,
+            7,
+            7,
+            6,
+            5
+          ],
+          "predicted_cost_ns": 6260937
+        },
+        "11": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6794476
+        },
+        "12": {
+          "chunks": [
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "predicted_cost_ns": 6819655
+        },
+        "13": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6279936
+        },
+        "14": {
+          "chunks": [
+            7,
+            7,
+            7,
+            6,
+            5
+          ],
+          "predicted_cost_ns": 6594091
+        },
+        "15": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6414799
+        },
+        "16": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6300357
+        },
+        "17": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 7122531
+        },
+        "18": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6455500
+        },
+        "19": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6460421
+        },
+        "20": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6456001
+        },
+        "21": {
+          "chunks": [
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "predicted_cost_ns": 6498220
+        },
+        "22": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 7421669
+        },
+        "23": {
+          "chunks": [
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "predicted_cost_ns": 6429820
+        },
+        "24": {
+          "chunks": [
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "predicted_cost_ns": 7261131
+        },
+        "25": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6223563
+        },
+        "26": {
+          "chunks": [
+            7,
+            7,
+            7,
+            7,
+            4
+          ],
+          "predicted_cost_ns": 6220309
+        }
+      },
+      "predicted_cost_scope": "chunk-path sum only; not a whole replay prediction or whole replay quantile",
+      "performance_decision": {
+        "status": "UNCERTAIN",
+        "estimand": "median paired planned/fixed-batched runtime ratio",
+        "median": 0.9848984995131306,
+        "bootstrap_95_interval": [
+          0.8654650354706791,
+          1.139015547606872
+        ],
+        "raw_paired_ratios": [
+          0.9773845977102004,
+          0.629417926242444,
+          1.1601043621974532,
+          1.0744773031476886,
+          0.8654650354706791,
+          1.139015547606872,
+          0.9848984995131306
+        ],
+        "bootstrap_samples": 2000,
+        "bootstrap_seed": 20261228,
+        "paired_trials": 7,
+        "rule": "PASS if interval upper < 0.95; FAIL if lower > 1.05; otherwise UNCERTAIN; invalid on numeric failure",
+        "uncertainty_scope": "exploratory percentile bootstrap; seven or few trials and correlated drift do not guarantee 95% coverage",
+        "stopping_rule": "fixed prespecified repeat count; no optional early stopping"
+      },
+      "flush_model_diagnostic": {
+        "layer_index": 1,
+        "backlog": 32,
+        "chunks": [
+          7,
+          7,
+          7,
+          6,
+          5
+        ],
+        "predicted_chunk_cost_ns": 6570579,
+        "observed_chunk_loop": {
+          "mean_ns": 10193360,
+          "median_ns": 7044921,
+          "p10_ns": 6539120,
+          "p90_ns": 15869877,
+          "min_ns": 6111268,
+          "max_ns": 24085813,
+          "raw_ns": [
+            7044921,
+            24085813,
+            6111268,
+            6956505,
+            10392587,
+            6824354,
+            9938071
+          ],
+          "trials": 7
+        },
+        "mean_residual_ns": 3622781,
+        "relative_mean_residual": 0.5513640426513402,
+        "output_shape": [
+          1,
+          8,
+          32,
+          128
+        ],
+        "output_strides": [
+          32768,
+          4096,
+          128,
+          1
+        ],
+        "scope": "held-out chunk loop with output copies and one start/end synchronization; excludes output allocation/cache append",
+        "comparison_scope": "mean measured loop versus sum calibrated mean costs",
+        "limitations": "conditional-cost drift, chunk interactions, changed output strides/offsets, launch overlap, loop and synchronization costs"
+      },
+      "warmup_orders": [
+        [
+          "planned",
+          "lazy",
+          "fixed_batched"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "planned",
+          "fixed_batched"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "lazy",
+          "planned"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "fixed_batched",
+          "planned",
+          "lazy"
+        ],
+        [
+          "planned",
+          "fixed_batched",
+          "lazy"
+        ]
+      ],
+      "audit_stats": {
+        "lazy": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 884,
+          "pending_hidden_cloned_bytes": 1810432,
+          "peak_pending_hidden_bytes": 1703936,
+          "lazy_deferred_positions": 884,
+          "kv_projected_positions": 832,
+          "manual_kv_cache_updates": 832,
+          "lazy_projection_calls": 832,
+          "deferred_cache_updates": 832,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 7,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35
+        },
+        "fixed_batched": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 130,
+          "lazy_batched_projection_calls": 130,
+          "largest_projection_batch": 7,
+          "manual_kv_cache_updates": 26,
+          "deferred_cache_updates": 26,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 7,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35
+        },
+        "planned": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 130,
+          "lazy_batched_projection_calls": 130,
+          "largest_projection_batch": 7,
+          "planned_materializations": 26,
+          "planned_cost_ns_sum": 174138299,
+          "manual_kv_cache_updates": 26,
+          "deferred_cache_updates": 26,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 7,
+          "kv_planner": {
+            "profile_sha256": "d2b9c5201d568ac01f705d053a2fe723037aa75795ece4d3349df1d546d6c326",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 7,
+            "budgets_bytes": {
+              "1": 400000,
+              "2": 400000,
+              "3": 400000,
+              "4": 400000,
+              "5": 400000,
+              "6": 400000,
+              "7": 400000,
+              "8": 400000,
+              "9": 400000,
+              "10": 400000,
+              "11": 400000,
+              "12": 400000,
+              "13": 400000,
+              "14": 400000,
+              "15": 400000,
+              "16": 400000,
+              "17": 400000,
+              "18": 400000,
+              "19": 400000,
+              "20": 400000,
+              "21": 400000,
+              "22": 400000,
+              "23": 400000,
+              "24": 400000,
+              "25": 400000,
+              "26": 400000
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "7": 90,
+            "6": 19,
+            "5": 4,
+            "4": 17
+          },
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35
+        }
+      },
+      "last_measured_stats": {
+        "planned": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 130,
+          "lazy_batched_projection_calls": 130,
+          "largest_projection_batch": 7,
+          "planned_materializations": 26,
+          "planned_cost_ns_sum": 174138299,
+          "manual_kv_cache_updates": 26,
+          "deferred_cache_updates": 26,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 7,
+          "kv_planner": {
+            "profile_sha256": "d2b9c5201d568ac01f705d053a2fe723037aa75795ece4d3349df1d546d6c326",
+            "objective": "mean",
+            "max_tokens": 128,
+            "kernel_contract": "pack_norm_kv_rope_copy_v1",
+            "max_chunk_size": 7,
+            "budgets_bytes": {
+              "1": 400000,
+              "2": 400000,
+              "3": 400000,
+              "4": 400000,
+              "5": 400000,
+              "6": 400000,
+              "7": 400000,
+              "8": 400000,
+              "9": 400000,
+              "10": 400000,
+              "11": 400000,
+              "12": 400000,
+              "13": 400000,
+              "14": 400000,
+              "15": 400000,
+              "16": 400000,
+              "17": 400000,
+              "18": 400000,
+              "19": 400000,
+              "20": 400000,
+              "21": 400000,
+              "22": 400000,
+              "23": 400000,
+              "24": 400000,
+              "25": 400000,
+              "26": 400000
+            },
+            "optimality_scope": "additive integer calibrated-cost table only; not true runtime or total memory"
+          },
+          "planned_chunk_histogram": {
+            "7": 90,
+            "6": 19,
+            "5": 4,
+            "4": 17
+          },
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35,
+          "first_block_mlp_invocations": 36,
+          "decode_wall_seconds": 3.401258992991643
+        },
+        "fixed_batched": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 130,
+          "lazy_batched_projection_calls": 130,
+          "largest_projection_batch": 7,
+          "manual_kv_cache_updates": 26,
+          "deferred_cache_updates": 26,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 7,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35,
+          "first_block_mlp_invocations": 36,
+          "decode_wall_seconds": 3.4534106759965653
+        },
+        "lazy": {
+          "first_attention_calls": 35,
+          "tap_reads": 35,
+          "head_probe_calls": 910,
+          "layerwise_decisions": 910,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 884,
+          "pending_hidden_cloned_bytes": 1810432,
+          "peak_pending_hidden_bytes": 1703936,
+          "lazy_deferred_positions": 884,
+          "kv_projected_positions": 832,
+          "manual_kv_cache_updates": 832,
+          "lazy_projection_calls": 832,
+          "deferred_cache_updates": 832,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 26,
+          "executed_middle": 26,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 7,
+          "kv_planner": null,
+          "planned_chunk_histogram": {},
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 35,
+          "first_block_mlp_invocations": 36,
+          "decode_wall_seconds": 6.0030119340081
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    }
+  ],
+  "held_out": {
+    "calibration_timings_reused": false,
+    "token_shift": 11,
+    "prompt_token_sha256": "c2f8578f75cf461ae26de6401cb5cbf65c6eea4c7ea110ba82964e88f6586083",
+    "scope": "new replay/timing observations; controlled forced masks, not held-out task quality"
+  },
+  "clock_before": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_clock_locked": false,
+    "cpu_clock_note": "uncontrolled; snapshot frequencies do not describe all trials",
+    "cpu_mhz_snapshot": {
+      "median": 2300.0,
+      "min": 2300.0,
+      "max": 2300.0
+    },
+    "gpu_clock_locked": false,
+    "gpu_clock_snapshot": null,
+    "gpu_clock_note": "uncontrolled; snapshots do not establish clocks during trials"
+  },
+  "clock_after": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_clock_locked": false,
+    "cpu_clock_note": "uncontrolled; snapshot frequencies do not describe all trials",
+    "cpu_mhz_snapshot": {
+      "median": 2300.0,
+      "min": 2300.0,
+      "max": 2300.0
+    },
+    "gpu_clock_locked": false,
+    "gpu_clock_snapshot": null,
+    "gpu_clock_note": "uncontrolled; snapshots do not establish clocks during trials"
+  },
+  "uncertainty": "unfixed clocks, OS/allocator/kernel state, finite repetitions and correlated samples; p10/p90 are empirical spreads, not confidence intervals",
+  "claim_scope": "observed fixed-mask decoder replays on the declared hardware only; no learned-policy/serving/quality guarantee"
+}

@@ -198,3 +198,53 @@ KV射影MicrobenchmarkはGEMV／一括GEMM／KとVをまとめたGEMMの比較�
 | U | 浮動小数点・Kernel・Backend、Seed、有限データ、CPU/GPU同期、クロック変動。数値検査から品質・速度の統計的不確かさは推定できない |
 
 **ERROR CHECK：** 実行可能性のPASS、実重みの限定的な正確性、未知データの品質改善、GPU高速化は別の証拠を必要とする。旧Pilotは履歴資料、層別予測器の検証は[15](15_LAYERWISE_READINESS.md)、一括補完の測定は[16](16_POOLED_KV_OPTIMIZATION.md)として区別する。保存Hidden Stateのbyte計数から総VRAMの削減率を推定しない。
+
+
+## 2026-12-05追加：校正 → 分割最適化 → 独立検証
+
+以下はTorch 2.8.0・Transformers 4.57.3、CPU 1 thread、Qwen3-0.6B BF16の例。`requirements/cpu-layerwise-tested.txt`に版を固定する。GPUではdeviceを変えてそのGPU上で校正をやり直す。モデルrevisionは同じでもCPUの表をGPUへ流用できない。
+
+```bash
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+python experiments/qwen3/calibrate_kv.py \
+  --model Qwen/Qwen3-0.6B \
+  --revision c1899de289a04d12100db370d81485cdf75e47ca \
+  --device cpu --dtype bfloat16 --threads 1 --seed 20261205 \
+  --max-size 32 --warmup 2 --repeat 11 \
+  --output runs/kv_profile.json \
+  --certificate-output runs/kv_certificate.json \
+  --certificate-layer 1 --certificate-tokens 32
+
+python experiments/qwen3/bench_kv_planner.py \
+  --profile runs/kv_profile.json \
+  --model Qwen/Qwen3-0.6B \
+  --revision c1899de289a04d12100db370d81485cdf75e47ca \
+  --device cpu --dtype bfloat16 --threads 1 --seed 20261205 \
+  --backlogs 1,4,16,32 --cycles 1 --warmup 2 --repeat 7 \
+  --flush-diagnostics --output runs/kv_planner_benchmark.json
+
+python experiments/qwen3/run.py verify \
+  --model Qwen/Qwen3-0.6B \
+  --revision c1899de289a04d12100db370d81485cdf75e47ca \
+  --device cpu --dtype bfloat16 --seed 20261205 \
+  --routing layerwise --kv-mode batched --decode-steps 6 \
+  --kv-plan-profile runs/kv_profile.json \
+  --kv-plan-max-tokens 128 --output runs/planned_verify.json
+```
+
+学習・評価へ同じplannerを使う場合は、既存`run_pilot.py --stage pilot`へ`--kv-mode batched --kv-plan-profile runs/kv_profile.json --kv-plan-max-tokens 128 --seed 20261205`を追加する。profileの実行環境を合わせる。学習headの構造は変わらず、checkpointには費用表hashと実行設定を保存する。評価時の実行設定変更は記録されるが、それだけではhead形状非互換と判定しない。
+
+`--kv-cost-objective mean`が既定。`p90`はチャンクごとの経験的p90の和であり、生成全体のp90保証ではない。`--kv-workspace-budget-bytes`を指定すると、その宣言されたworkspaceモデルを満たすサイズだけを候補にする。保留件数horizon・chunk上限・workspaceモデル上限は異なる制約である。
+
+### Leanの検査
+
+Lean 4.19.0、Stdのみを使用する。`formal/check.sh`は版を確認してからkernelで証明を検査する。
+
+```bash
+python formal/export_certificate.py runs/kv_certificate.json \
+  --output formal/CalibratedProfile.lean
+KV_LEAN=/absolute/path/to/lean-4.19.0/bin/lean bash formal/check.sh
+```
+
+この操作は具体的な実測整数費用表に対する最適性と、順序を保つ行の完全被覆を検査する。表の測定精度、Python/PyTorch全体、GPU速度、学習済みルータの性能を形式証明したことにはならない。既存`formal/CalibratedProfile.lean`を別環境の証明書で置き換えた場合は、そのJSONも併せて保存する。詳しくは[17](17_MATHEMATICAL_KV_PLANNER.md)・[formal README](../formal/README.md)。

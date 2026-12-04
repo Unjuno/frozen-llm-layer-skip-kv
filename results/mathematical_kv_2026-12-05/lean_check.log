@@ -1,0 +1,6 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PooledKV.additive_regret_bound' depends on axioms: [propext, Quot.sound]
+'PooledKV.Calibrated.calibrated_plan_optimal' depends on axioms: [propext, Quot.sound]
+'PooledKV.Calibrated.calibrated_plan_preserves_rows' depends on axioms: [propext, Quot.sound]
+'PooledKV.Budgeted.calibrated_plan_optimal' depends on axioms: [propext, Quot.sound]
+'PooledKV.Budgeted.calibrated_plan_preserves_rows' depends on axioms: [propext, Quot.sound]

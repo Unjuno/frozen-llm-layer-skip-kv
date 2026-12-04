@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "created_jst": "2026-12-05T04:08:52.263344+09:00",
+  "baseline_commit": "5098c3bc0059a88448c42b333a1bcc16e653c899",
+  "status": "IMPLEMENTED_AND_VERIFIED_WITH_UNCERTAIN_INCREMENTAL_SPEED",
+  "unit_tests": {
+    "passed": 122,
+    "failed": 0,
+    "exit_code": 0,
+    "duration_seconds": 20.14,
+    "log": "results/mathematical_kv_2026-12-05/pytest.log",
+    "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q"
+  },
+  "source_consistency": {
+    "profile_real_bf16.json": {
+      "experiments/qwen3/calibrate_kv.py": true,
+      "src/frozen_skip/qwen3_reference.py": true,
+      "src/frozen_skip/kv_planner.py": true,
+      "experiments/qwen3/run.py": true,
+      "experiments/qwen3/bench_pooled_kv.py": true
+    },
+    "profile_synthetic_fp32.json": {
+      "experiments/qwen3/calibrate_kv.py": true,
+      "src/frozen_skip/qwen3_reference.py": true,
+      "src/frozen_skip/kv_planner.py": true,
+      "experiments/qwen3/run.py": true,
+      "experiments/qwen3/bench_pooled_kv.py": true
+    },
+    "bench_real_bf16.json": {
+      "experiments/qwen3/calibrate_kv.py": true,
+      "src/frozen_skip/qwen3_reference.py": true,
+      "src/frozen_skip/kv_planner.py": true,
+      "experiments/qwen3/run.py": true,
+      "experiments/qwen3/bench_pooled_kv.py": true,
+      "experiments/qwen3/bench_kv_planner.py": true
+    },
+    "bench_synthetic_fp32.json": {
+      "experiments/qwen3/calibrate_kv.py": true,
+      "src/frozen_skip/qwen3_reference.py": true,
+      "src/frozen_skip/kv_planner.py": true,
+      "experiments/qwen3/run.py": true,
+      "experiments/qwen3/bench_pooled_kv.py": true,
+      "experiments/qwen3/bench_kv_planner.py": true
+    },
+    "bench_real_bf16_budget400k.json": {
+      "experiments/qwen3/calibrate_kv.py": true,
+      "src/frozen_skip/qwen3_reference.py": true,
+      "src/frozen_skip/kv_planner.py": true,
+      "experiments/qwen3/run.py": true,
+      "experiments/qwen3/bench_pooled_kv.py": true,
+      "experiments/qwen3/bench_kv_planner.py": true
+    }
+  },
+  "lean": {
+    "status": "PASS",
+    "toolchain": "leanprover/lean4:v4.19.0",
+    "actual_certificates": 2,
+    "source_hashes_match": true,
+    "python_pytorch_refinement_proof": false,
+    "log": "results/mathematical_kv_2026-12-05/lean_check.log"
+  },
+  "calibration": {
+    "profile_real_bf16.json": {
+      "status": "PASS_NUMERICAL_ADMISSION",
+      "layers": 26,
+      "candidate_sizes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "repeats_per_size": 11,
+      "profile_canonical_sha256": "d2b9c5201d568ac01f705d053a2fe723037aa75795ece4d3349df1d546d6c326"
+    },
+    "profile_synthetic_fp32.json": {
+      "status": "PASS_NUMERICAL_ADMISSION",
+      "layers": 2,
+      "candidate_sizes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "repeats_per_size": 11,
+      "profile_canonical_sha256": "104814bf07be7d5c9517d9b0686324a1fe54322be0e1334f94149dbb8181fcc8"
+    }
+  },
+  "feature_selected_verification": {
+    "status": "PASS",
+    "fixed_cases": 6,
+    "head_decisions": 416,
+    "head_status": "randomly_initialized_execution_check_only",
+    "max_abs_logit_diff": 0.0,
+    "masks_match": true,
+    "workspace_model_budget_bytes": 400000,
+    "decode_steps": 16
+  },
+  "benchmarks": {
+    "bench_real_bf16.json": {
+      "status": "PASS_NUMERIC_AND_MEASURED",
+      "numerical_status": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "performance_status": [
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN"
+      ],
+      "backlogs": [
+        1,
+        4,
+        16,
+        32
+      ]
+    },
+    "bench_synthetic_fp32.json": {
+      "status": "PASS_NUMERIC_AND_MEASURED",
+      "numerical_status": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "performance_status": [
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN",
+        "UNCERTAIN"
+      ],
+      "backlogs": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    "bench_real_bf16_budget400k.json": {
+      "status": "PASS_NUMERIC_AND_MEASURED",
+      "numerical_status": [
+        "PASS"
+      ],
+      "performance_status": [
+        "UNCERTAIN"
+      ],
+      "backlogs": [
+        32
+      ]
+    }
+  },
+  "budgeted_execution": {
+    "exit_code": 0,
+    "wall_seconds": 203.73763918876648,
+    "command": [
+      "/workspace/scratch/9fa3ae7032d5/frozen-llm-layer-skip-kv/.venv/bin/python",
+      "experiments/qwen3/bench_kv_planner.py",
+      "--profile",
+      "results/mathematical_kv_2026-12-05/profile_real_bf16.json",
+      "--model",
+      "Qwen/Qwen3-0.6B",
+      "--revision",
+      "c1899de289a04d12100db370d81485cdf75e47ca",
+      "--device",
+      "cpu",
+      "--dtype",
+      "bfloat16",
+      "--threads",
+      "1",
+      "--seed",
+      "20261205",
+      "--backlogs",
+      "32",
+      "--cycles",
+      "1",
+      "--kv-chunk-size",
+      "7",
+      "--budget-bytes",
+      "400000",
+      "--warmup",
+      "2",
+      "--repeat",
+      "7",
+      "--flush-diagnostics",
+      "--output",
+      "results/mathematical_kv_2026-12-05/bench_real_bf16_budget400k.json"
+    ],
+    "previous_attempt": "execution handle was unavailable and no output artifact existed; exit status unknown; no scientific result used"
+  },
+  "claims": {
+    "finite_measured_additive_optimality": true,
+    "correctness_observed_on_declared_inputs": true,
+    "incremental_cpu_speedup_established": false,
+    "gpu_evaluated": false,
+    "learned_policy_quality_evaluated": false,
+    "global_runtime_optimality": false,
+    "total_memory_bound": false
+  },
+  "artifact_sha256": {
+    "results/mathematical_kv_2026-12-05/bench_budget400k.log": "6d5cc6287aada33be08a0c68152944b8f2d1e7b1f298bf90dd4bd7fcac99a20c",
+    "results/mathematical_kv_2026-12-05/bench_budget400k_execution.json": "8598b1c8bd3ebe32cf939a7b032da6fba02fe08f2c7577d3a29b38ad3fee02af",
+    "results/mathematical_kv_2026-12-05/bench_real_bf16.json": "b6dcf95bc0e9cbaa460b47296475011c5ce3a9bc0f62c8e26da10ed566075ef6",
+    "results/mathematical_kv_2026-12-05/bench_real_bf16_budget400k.json": "eb22b12c9db941b93d0316b22361c74179ce23ec9c4aaac0a1dd3d6b3d243423",
+    "results/mathematical_kv_2026-12-05/bench_synthetic_fp32.json": "f52aa6834ccacd76d028052b4db1e0e3f2328995d995ca8b758f8812d58bb9b4",
+    "results/mathematical_kv_2026-12-05/certificate_real_layer1_m32.json": "a33a04d89688b4693d2f758180f93a2ab40b1fff3811198f46495c9d2147d965",
+    "results/mathematical_kv_2026-12-05/certificate_real_layer1_m32_budget400k.json": "55013cc2b8fdddbf1e020b5da85d03559edcc029c6fe4ced3e64945f80be258a",
+    "results/mathematical_kv_2026-12-05/certificate_synthetic_layer1_m32.json": "b6364c39073cf14a859db2fa3b03f7a863e180a7f449e10ff95415ae99a5c70b",
+    "results/mathematical_kv_2026-12-05/lean_check.log": "964a177c963a62c7b49163b143846a1ac33f57ed8d86121f0e92ca5313268b8d",
+    "results/mathematical_kv_2026-12-05/lean_validation.json": "a94295918635e9663560cb5fbbfd42ffc15d837cfbf72ba7b3e79c19a581ebef",
+    "results/mathematical_kv_2026-12-05/profile_real_bf16.json": "e4998415509a02bd6e2bd49f1cab9a4d78fcb5c59911c8f902f56bb76e27ed57",
+    "results/mathematical_kv_2026-12-05/profile_synthetic_fp32.json": "d8a356e966d65bae4c3913cb5e358b876d962303f780faf244134df827acbd18",
+    "results/mathematical_kv_2026-12-05/pytest.log": "eb5f5e45d6f9325971da86f99f30c7d5b9463f93ba203d6e73ed04e84f43d4a7",
+    "results/mathematical_kv_2026-12-05/verify_real_bf16_budget400k.json": "9a4ffc1d928dd8e9930b76d26b433794dac8635aac742af133beca6822db32b0"
+  },
+  "document_sha256": {
+    "docs/17_MATHEMATICAL_KV_PLANNER.md": "907a0d05f08e709b3766324a5a4f8a7d2b3c1c23c1b80ffa0d1cf53923fb21fd",
+    "docs/18_PRIOR_ART_APPLICABILITY.md": "cb04eaa1c2ca08e86f5ede9aaed8066f0ed1099221b4182369252cc4ed272e8d",
+    "docs/19_CALIBRATED_PLANNER_RESULTS.md": "43bff35c5b1a50d8e2a372c24a942774f2a8ddbd44d97c496082e4e296fb0c39"
+  }
+}

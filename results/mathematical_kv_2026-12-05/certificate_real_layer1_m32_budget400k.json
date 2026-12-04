@@ -1,0 +1,88 @@
+{
+  "tokens": 32,
+  "budget_bytes": 400000,
+  "choices": [
+    {
+      "size": 1,
+      "cost_ns": 973300,
+      "scratch_bytes": 50544
+    },
+    {
+      "size": 2,
+      "cost_ns": 896736,
+      "scratch_bytes": 104176
+    },
+    {
+      "size": 3,
+      "cost_ns": 1034110,
+      "scratch_bytes": 155752
+    },
+    {
+      "size": 4,
+      "cost_ns": 1701534,
+      "scratch_bytes": 207328
+    },
+    {
+      "size": 5,
+      "cost_ns": 1247916,
+      "scratch_bytes": 258904
+    },
+    {
+      "size": 6,
+      "cost_ns": 1298067,
+      "scratch_bytes": 310480
+    },
+    {
+      "size": 7,
+      "cost_ns": 1341532,
+      "scratch_bytes": 362056
+    }
+  ],
+  "dp_cost_ns": [
+    0,
+    973300,
+    896736,
+    1034110,
+    1701534,
+    1247916,
+    1298067,
+    1341532,
+    2194803,
+    2238268,
+    2375642,
+    2545983,
+    2589448,
+    2639599,
+    2683064,
+    3536335,
+    3579800,
+    3717174,
+    3887515,
+    3930980,
+    3981131,
+    4024596,
+    4877867,
+    4921332,
+    5058706,
+    5229047,
+    5272512,
+    5322663,
+    5366128,
+    6219399,
+    6262864,
+    6400238,
+    6570579
+  ],
+  "chunks": [
+    7,
+    7,
+    7,
+    6,
+    5
+  ],
+  "provenance": {
+    "layer_index": 1,
+    "profile_file": "profile_real_bf16.json",
+    "scope": "model-only optimum under declared 400000-byte tensor-workspace budget"
+  }
+}

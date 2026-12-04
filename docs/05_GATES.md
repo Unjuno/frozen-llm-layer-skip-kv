@@ -2,6 +2,8 @@
 
 > **2026-12-05：保留した処理の一括計算と最適化が依頼済み。** 各層予測器の仕様は[01](01_FOUNDATIONS.md)・[11](11_SHARED_ACTIVATION_ROUTING.md)。`batched` を復帰し、保存共有・射影・Cache追加を変更した。今回の測定は[16](16_POOLED_KV_OPTIMIZATION.md)、2026-12-02の層別予測器の検証は[15](15_LAYERWISE_READINESS.md)。旧PASSを新しい方式やGPUへ自動的に引き継がない。
 
+> **同日追加：** calibrated plannerの有限最適性は[17](17_MATHEMATICAL_KV_PLANNER.md)と[formal](../formal/README.md)で検査する。実時間・数値検証は[19](19_CALIBRATED_PLANNER_RESULTS.md)。LeanのPASSはG4の品質改善やGPU性能の通過を意味しない。
+
 ## 1. 主張を分離する
 
 | 主張 | 必要な証拠 |
@@ -9,6 +11,7 @@
 | 構成が意図通り | 全中間層に予測器があり、初段活性とその層直前の実状態を読む。先行判断を介入変更すると後段入力が追従する |
 | 学習可能 | 各予測器に有限の勾配が届き、有効更新があり、Backboneは不変。checkpoint保存と再読込が一致 |
 | Cacheが正しい | 同じ実経路・トークン列でEager／Lazy／Batchedを宣言した誤差基準で比較し、位置と欠損履歴が整合 |
+| 分割が費用表内で最適 | 独立したBellman下界検査と完全被覆・達成する列。Leanで一般命題と実測証明書を確認 |
 | 一括化が有用 | 保存・連結・射影・Cache追加を含む同じDecodeを比較。保留長、チャンク数、共有によるコピー量と実時間を記録 |
 | タスク品質が有用 | 独立した評価データ、適切な固定経路対照、複数Seed、同じ費用条件 |
 | GPUが速い | HW・Backend・精度・Batch・長さを揃えた実GPUの時間測定 |

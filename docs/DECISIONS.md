@@ -47,6 +47,8 @@
 
 | D-013 | 2026-12-05 | **一括KV実行を復帰・保存と補完を最適化** | ユーザーの「保留した処理をまとめて計算し、そのアルゴリズムを最適化する」という依頼を反映。D-012の過去の数値差は保存し、位置単位の `lazy` を参照として残す。一括実行を実験対象から外した部分を改め、明示的な `--kv-mode batched` を追加。同じ層の保留位置を `--kv-chunk-size 128`（既定）の単位で射影し、保留分のCache追加を1回にまとめる。同一トークンの連続恒等スキップ区間では入力スナップショットを共有する。チャンクサイズは総保留量の上限ではなく、Hidden Stateのbyte計数は総VRAMではない。遅延方式は通常RoPEに限定し、未対応方式を拒否。既定の数値閾値は維持し、一括版の閾値を明示変更しても逐次参照ゲートは緩めない。各層の二入力予測器・凍結範囲・生成報酬/RLOOは変更しない。過去にスキップしたAttention/MLP全体を後から実行する方式は追加していない。GPU高速化・タスク品質の改善は未実証 | [03](03_KV_CACHE.md)・[13](13_EXPERIMENT_RUNBOOK.md)・[16 実装と測定](16_POOLED_KV_OPTIMIZATION.md) |
 
+| D-014 | 2026-12-05 | **数学的最適化と適用境界の実装** | ユーザーの数理最適化・Lean使用可・先行研究を広く適用する依頼を反映。実測した同層チャンク費用に有限DPを適用し、完全被覆・費用下界・達成する列を独立検査する。費用は既定で平均ns、p90は個別経験分位点の和に限定。calibratorと実行器はpackingから出力copyまで同じ関数を使い、profileをモデル・機器・精度・版・実行器hashへ結び付ける。未測定サイズ、環境不一致、size1を許容できない予算、horizon超過を拒否。Leanは有限加法費用モデルと行の順序・被覆、条件付き誤差限界を検査し、Python/PyTorch全体や実機速度を証明したとはしない。層別二入力routerとRLOO報酬は維持。DCA後付け、Router-Tuningの両粒度、FlexiDepthのlinear/noadapter、GateSkip凍結、HeRo履歴、既知DPを現行比較へ反映。速度採用判断は独立した実測で行う | [17](17_MATHEMATICAL_KV_PLANNER.md)・[18](18_PRIOR_ART_APPLICABILITY.md)・[19](19_CALIBRATED_PLANNER_RESULTS.md)・[formal](../formal/README.md) |
+
 ### 変更記録のひな型
 
 ```markdown

@@ -129,3 +129,12 @@ r<1\quad\Longleftrightarrow\quad k>\frac{d}{2n_{\rm KV}d_h}
 残差状態からのKV再構成、共有保存、GQAの損益分岐は既知研究と重なる。[出典台帳のRW-05〜RW-09](PRIOR_ART_AND_ATTRIBUTION.md)に帰属関係をまとめる。
 
 [← 02 Router学習](02_ROUTER_TRAINING.md)｜[04 実験設計 →](04_EVALUATION.md)｜[06 KV補完負債に関する設計案](06_OPTIMIZATION_TARGETS.md)｜[文書ガイド](README.md)
+
+
+## 2026-12-05追記：実測費用でチャンクを選ぶ
+
+`batched` は固定チャンクに加え、`--kv-plan-profile` で校正済み有限plannerを選べる。各層の現在のpending件数を、測定・数値検査済みのサイズだけで完全被覆する。最小化するのはpacking・norm・K/V・RoPE・出力copyの加法的な費用表。planned処理は1チャンクでも出力copyを行い、全pending分を最後に1回だけDynamicCacheへ追加する。位置ごとの`lazy`参照はそのまま保持する。
+
+model revision、dtype、device、Torch build、CPU/GPU、thread数、精度設定、演算形状、実行器hashの不一致は拒否する。未測定のサイズを補間せず、size1を許容できない予算・horizon超過もエラーにする。`--kv-workspace-budget-bytes`は明示的なチャンクテンソル容量モデルへの制約で、全VRAM・全pending容量の保証ではない。
+
+完全被覆と有限費用最適性は独立証明書とLeanで検査する。PyTorchの浮動小数点一致・実測高速化・方策品質は別に評価する。[17 数学モデルと完全証明](17_MATHEMATICAL_KV_PLANNER.md)／[18 原典と適用境界](18_PRIOR_ART_APPLICABILITY.md)／[19 実測](19_CALIBRATED_PLANNER_RESULTS.md)。

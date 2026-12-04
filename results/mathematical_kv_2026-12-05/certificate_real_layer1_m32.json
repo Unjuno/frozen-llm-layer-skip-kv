@@ -1,0 +1,209 @@
+{
+  "tokens": 32,
+  "budget_bytes": 1651456,
+  "choices": [
+    {
+      "size": 1,
+      "cost_ns": 973300,
+      "scratch_bytes": 50544
+    },
+    {
+      "size": 2,
+      "cost_ns": 896736,
+      "scratch_bytes": 104176
+    },
+    {
+      "size": 3,
+      "cost_ns": 1034110,
+      "scratch_bytes": 155752
+    },
+    {
+      "size": 4,
+      "cost_ns": 1701534,
+      "scratch_bytes": 207328
+    },
+    {
+      "size": 5,
+      "cost_ns": 1247916,
+      "scratch_bytes": 258904
+    },
+    {
+      "size": 6,
+      "cost_ns": 1298067,
+      "scratch_bytes": 310480
+    },
+    {
+      "size": 7,
+      "cost_ns": 1341532,
+      "scratch_bytes": 362056
+    },
+    {
+      "size": 8,
+      "cost_ns": 1331915,
+      "scratch_bytes": 413632
+    },
+    {
+      "size": 9,
+      "cost_ns": 1464857,
+      "scratch_bytes": 465208
+    },
+    {
+      "size": 10,
+      "cost_ns": 1576671,
+      "scratch_bytes": 516784
+    },
+    {
+      "size": 11,
+      "cost_ns": 1491359,
+      "scratch_bytes": 568360
+    },
+    {
+      "size": 12,
+      "cost_ns": 1620419,
+      "scratch_bytes": 619936
+    },
+    {
+      "size": 13,
+      "cost_ns": 1624807,
+      "scratch_bytes": 671512
+    },
+    {
+      "size": 14,
+      "cost_ns": 1827823,
+      "scratch_bytes": 723088
+    },
+    {
+      "size": 15,
+      "cost_ns": 1819601,
+      "scratch_bytes": 774664
+    },
+    {
+      "size": 16,
+      "cost_ns": 2011423,
+      "scratch_bytes": 826240
+    },
+    {
+      "size": 17,
+      "cost_ns": 1946799,
+      "scratch_bytes": 877816
+    },
+    {
+      "size": 18,
+      "cost_ns": 2003489,
+      "scratch_bytes": 929392
+    },
+    {
+      "size": 19,
+      "cost_ns": 2057196,
+      "scratch_bytes": 980968
+    },
+    {
+      "size": 20,
+      "cost_ns": 2054231,
+      "scratch_bytes": 1032544
+    },
+    {
+      "size": 21,
+      "cost_ns": 2328284,
+      "scratch_bytes": 1084120
+    },
+    {
+      "size": 22,
+      "cost_ns": 2285465,
+      "scratch_bytes": 1135696
+    },
+    {
+      "size": 23,
+      "cost_ns": 2656584,
+      "scratch_bytes": 1187272
+    },
+    {
+      "size": 24,
+      "cost_ns": 2363022,
+      "scratch_bytes": 1238848
+    },
+    {
+      "size": 25,
+      "cost_ns": 2398804,
+      "scratch_bytes": 1290424
+    },
+    {
+      "size": 26,
+      "cost_ns": 2788093,
+      "scratch_bytes": 1342000
+    },
+    {
+      "size": 27,
+      "cost_ns": 2607439,
+      "scratch_bytes": 1393576
+    },
+    {
+      "size": 28,
+      "cost_ns": 2855332,
+      "scratch_bytes": 1445152
+    },
+    {
+      "size": 29,
+      "cost_ns": 2863624,
+      "scratch_bytes": 1496728
+    },
+    {
+      "size": 30,
+      "cost_ns": 2803453,
+      "scratch_bytes": 1548304
+    },
+    {
+      "size": 31,
+      "cost_ns": 3011542,
+      "scratch_bytes": 1599880
+    },
+    {
+      "size": 32,
+      "cost_ns": 2956852,
+      "scratch_bytes": 1651456
+    }
+  ],
+  "dp_cost_ns": [
+    0,
+    973300,
+    896736,
+    1034110,
+    1701534,
+    1247916,
+    1298067,
+    1341532,
+    1331915,
+    1464857,
+    1576671,
+    1491359,
+    1620419,
+    1624807,
+    1827823,
+    1819601,
+    2011423,
+    1946799,
+    2003489,
+    2057196,
+    2054231,
+    2328284,
+    2285465,
+    2656584,
+    2363022,
+    2398804,
+    2788093,
+    2607439,
+    2855332,
+    2863624,
+    2803453,
+    3011542,
+    2956852
+  ],
+  "chunks": [
+    32
+  ],
+  "provenance": {
+    "layer_index": 1,
+    "profile_sha256": "d2b9c5201d568ac01f705d053a2fe723037aa75795ece4d3349df1d546d6c326",
+    "scope": "exact optimum in this integer measured-cost table only"
+  }
+}

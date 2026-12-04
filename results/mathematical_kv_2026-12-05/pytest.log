@@ -1,0 +1,6 @@
+Command: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q
+Python 3.12.16; torch 2.8.0+cpu; transformers 4.57.3; CPU.
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 20.14s
+Exit code: 0

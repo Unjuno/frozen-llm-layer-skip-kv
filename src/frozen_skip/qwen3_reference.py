@@ -149,7 +149,8 @@ class Qwen3ReferenceRouter:
     def __init__(self, model: nn.Module, head: Optional[nn.Module] = None,
                  mode: str = "eager", tap: str = "post_residual",
                  exploration: float = 0.05, deterministic: bool = False,
-                 routing: Optional[str] = None, kv_chunk_size: int = 128):
+                 routing: Optional[str] = None, kv_chunk_size: int = 128,
+                 kv_planner=None):
         if mode not in KV_MODES:
             raise ValueError("mode must be eager, lazy, or batched")
         if isinstance(kv_chunk_size, bool) or not isinstance(kv_chunk_size, int) or kv_chunk_size < 1:
@@ -161,6 +162,13 @@ class Qwen3ReferenceRouter:
         self.mode = mode
         # Bounds a projection's temporary working set, not total pending memory.
         self.kv_chunk_size = kv_chunk_size
+        self.kv_planner = kv_planner
+        if kv_planner is not None:
+            if mode != "batched":
+                raise ValueError("a K/V planner requires mode='batched'")
+            if kv_planner.max_chunk_size > kv_chunk_size:
+                raise ValueError("planner maximum chunk size exceeds the runtime chunk cap")
+            kv_planner.assert_bound(model)
         self.tap = tap
         self.exploration = exploration
         self.deterministic = deterministic
@@ -196,6 +204,7 @@ class Qwen3ReferenceRouter:
         self._pending_refs = {}
         self._pending_hidden_bytes = 0
         self.stats = Counter()
+        self._planned_chunk_histogram = Counter()
         self.masks = []
         self.log_probs = []
         self._orig = []
@@ -456,21 +465,30 @@ class Qwen3ReferenceRouter:
         the entire pending prefix, so this is NOT a total memory/backlog cap.
         """
         total = len(rows)
+        if self.kv_planner is not None:
+            plan = self.kv_planner.plan(idx, total)
+            attn = self.layers[idx].self_attn
+            shape = (rows[0].hidden.shape[0], attn.k_proj.out_features // attn.head_dim,
+                     total, attn.head_dim)
+            keys, values = rows[0].hidden.new_empty(shape), rows[0].hidden.new_empty(shape)
+            start = 0
+            for size in plan.chunks:
+                self._project_pending_into(idx, rows[start:start + size], keys, values, start)
+                self._planned_chunk_histogram[size] += 1
+                start += size
+            self.stats["planned_materializations"] += 1
+            self.stats["planned_cost_ns_sum"] += plan.predicted_cost_ns
+            # Allocation and one final append are common to all planned
+            # partitions. Calibration measures the copy path even for one chunk.
+            cache.update(keys, values, idx, {"cache_position": cache_positions})
+            self.stats["manual_kv_cache_updates"] += 1
+            self.stats["deferred_cache_updates"] += 1
+            return
         keys = values = None
         for start in range(0, total, self.kv_chunk_size):
             chunk = rows[start:start + self.kv_chunk_size]
             size = len(chunk)
-            if size == 1:
-                hidden, positions = chunk[0].hidden, chunk[0].position_ids
-            else:
-                hidden = torch.cat([row.hidden for row in chunk], dim=1)
-                positions = torch.cat([row.position_ids for row in chunk], dim=1)
-            embeddings = self.model.model.rotary_emb(hidden, positions)
-            k, v = self._project_kv(idx, hidden, embeddings)
-            self.stats["lazy_projection_calls"] += 1
-            self.stats["lazy_batched_projection_calls"] += 1
-            self.stats["largest_projection_batch"] = max(
-                self.stats["largest_projection_batch"], size)
+            k, v = self._project_pending_chunk(idx, chunk)
             if total == size:
                 keys, values = k, v
             else:
@@ -483,6 +501,27 @@ class Qwen3ReferenceRouter:
         self.stats["manual_kv_cache_updates"] += 1
         self.stats["deferred_cache_updates"] += 1
 
+    def _project_pending_chunk(self, idx, chunk):
+        """Shared by the actual flush and its hardware calibration."""
+        size = len(chunk)
+        if size == 1:
+            hidden, positions = chunk[0].hidden, chunk[0].position_ids
+        else:
+            hidden = torch.cat([row.hidden for row in chunk], dim=1)
+            positions = torch.cat([row.position_ids for row in chunk], dim=1)
+        embeddings = self.model.model.rotary_emb(hidden, positions)
+        k, v = self._project_kv(idx, hidden, embeddings)
+        self.stats["lazy_projection_calls"] += 1
+        self.stats["lazy_batched_projection_calls"] += 1
+        self.stats["largest_projection_batch"] = max(self.stats["largest_projection_batch"], size)
+        return k, v
+
+    def _project_pending_into(self, idx, chunk, keys, values, start):
+        k, v = self._project_pending_chunk(idx, chunk)
+        stop = start + len(chunk)
+        keys[:, :, start:stop, :].copy_(k)
+        values[:, :, start:stop, :].copy_(v)
+
     def stats_dict(self):
         return {**dict(self.stats),
                 "routing": self.routing,
@@ -491,6 +530,8 @@ class Qwen3ReferenceRouter:
                 "lazy_reconstruction": {"eager": "not_applicable", "lazy": "per_position_reference",
                                         "batched": "batched_chunked"}[self.mode],
                 "kv_chunk_size": self.kv_chunk_size,
+                "kv_planner": self.kv_planner.metadata() if self.kv_planner is not None else None,
+                "planned_chunk_histogram": dict(self._planned_chunk_histogram),
                 "pending_hidden_bytes_at_end": self._pending_hidden_bytes,
                 "pending_positions_at_end": sum(len(x) for x in self.pending.values()),
                 "decode_steps": len(self.masks),

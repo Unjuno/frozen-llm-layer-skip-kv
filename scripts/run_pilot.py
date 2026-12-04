@@ -49,6 +49,14 @@ def main():
     p.add_argument("--kv-mode", choices=["eager", "lazy", "batched"], default="eager")
     p.add_argument("--kv-chunk-size", type=positive_int, default=128,
                    help="Maximum pending positions per batched projection, not retained backlog")
+    p.add_argument("--kv-plan-profile", default=None,
+                   help="Measured K/V cost JSON for batched mode; runtime must match calibration")
+    p.add_argument("--kv-workspace-budget-bytes", type=positive_int, default=None,
+                   help="Per-projection planner scratch budget, not total retained memory")
+    p.add_argument("--kv-plan-max-tokens", type=positive_int, default=128,
+                   help="Maximum pending positions covered by the finite planner table")
+    p.add_argument("--kv-cost-objective", choices=["mean", "p90"], default="mean",
+                   help="Additive per-chunk measured cost, not an end-to-end percentile")
     p.add_argument("--tolerance", type=nonnegative_finite_float, default=None,
                    help="Explicit verification gate; batched runs keep the strict reference gate")
     p.add_argument("--seed", type=int, default=20261125)
@@ -65,6 +73,12 @@ def main():
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--cost-weight", type=float, default=0.02)
     args = p.parse_args()
+    if args.kv_plan_profile and args.kv_mode != "batched":
+        p.error("--kv-plan-profile requires --kv-mode batched")
+    if args.kv_workspace_budget_bytes is not None and not args.kv_plan_profile:
+        p.error("--kv-workspace-budget-bytes requires --kv-plan-profile")
+    if args.kv_plan_profile:
+        args.kv_plan_profile = str(Path(args.kv_plan_profile).expanduser().resolve())
     if args.stage != "smoke" and args.device is None:
         p.error("real/pilot stages require explicit --device cpu or --device cuda")
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
@@ -98,6 +112,10 @@ def main():
                 "tracked_worktree_dirty": dirty, "device": device, "dtype": dtype,
                 "tap": args.tap, "seed": args.seed, "routing": args.routing,
                 "kv_mode": args.kv_mode, "kv_chunk_size": args.kv_chunk_size,
+                "kv_plan_profile": args.kv_plan_profile,
+                "kv_workspace_budget_bytes": args.kv_workspace_budget_bytes,
+                "kv_plan_max_tokens": args.kv_plan_max_tokens,
+                "kv_cost_objective": args.kv_cost_objective,
                 "tolerance_explicit_override": args.tolerance,
                 "threads": args.threads,
                 "model_revision": args.revision if args.stage != "smoke" else None,
@@ -131,7 +149,14 @@ def main():
     common = ["--device", device, "--dtype", dtype, "--seed", str(args.seed),
               "--decode-steps", str(args.decode_steps), "--routing", args.routing,
               "--kv-chunk-size", str(args.kv_chunk_size)]
-    verification_options = ["--kv-mode", args.kv_mode]
+    plan_options = []
+    if args.kv_plan_profile:
+        plan_options = ["--kv-plan-profile", args.kv_plan_profile,
+                        "--kv-plan-max-tokens", str(args.kv_plan_max_tokens),
+                        "--kv-cost-objective", args.kv_cost_objective]
+        if args.kv_workspace_budget_bytes is not None:
+            plan_options += ["--kv-workspace-budget-bytes", str(args.kv_workspace_budget_bytes)]
+    verification_options = ["--kv-mode", args.kv_mode] + plan_options
     if args.tolerance is not None:
         verification_options += ["--tolerance", str(args.tolerance)]
     cli = [sys.executable, "experiments/qwen3/run.py"]
@@ -149,9 +174,10 @@ def main():
                      "--tap", args.tap, "--kv-mode", kv_mode,
                      "--max-new-tokens", str(args.decode_steps + 1),
                      "--checkpoint", str(out / (name + ".pt")),
-                     "--output", str(out / (name + ".json"))] + common)
+                     "--output", str(out / (name + ".json"))] + common
+                     + (plan_options if kv_mode == "batched" else []))
             step("bench_smoke", cli + ["bench", "--model", "synthetic", "--tap", args.tap,
-                 "--warmup", "1", "--repeat", "2", "--kv-mode", args.kv_mode] + common
+                 "--warmup", "1", "--repeat", "2", "--kv-mode", args.kv_mode] + common + plan_options
                  + ["--output", str(out / "bench_smoke.json")])
         else:
             model_args = ["--model", MODEL, "--revision", args.revision, "--tap", args.tap]
@@ -161,7 +187,7 @@ def main():
                 ckpt = str(out / "router.pt")
                 # All training occurs only after the same model, tap and dtype
                 # have passed numerical verification.
-                step("train", cli + ["train"] + model_args + common
+                step("train", cli + ["train"] + model_args + common + plan_options
                      + ["--dataset", args.train_dataset, "--kv-mode", args.kv_mode,
                         "--epochs", str(args.epochs), "--rollouts", str(args.rollouts),
                         "--max-new-tokens", str(args.max_new_tokens),
@@ -174,8 +200,8 @@ def main():
                         "--dataset", args.dev_dataset, "--kv-mode", args.kv_mode,
                         "--kv-chunk-size", str(args.kv_chunk_size),
                         "--routing", args.routing, "--max-new-tokens", str(args.max_new_tokens),
-                        "--output", str(out / "dev.json")])
-                step("bench", cli + ["bench"] + model_args + common
+                        "--output", str(out / "dev.json")] + plan_options)
+                step("bench", cli + ["bench"] + model_args + common + plan_options
                      + ["--warmup", "2", "--repeat", "5", "--kv-mode", args.kv_mode,
                         "--output", str(out / "bench.json")])
         manifest["status"] = "COMPLETED_NOT_SCIENTIFIC_VALIDATION"

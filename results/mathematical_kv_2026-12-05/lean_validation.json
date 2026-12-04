@@ -1,0 +1,512 @@
+{
+  "status": "PASS",
+  "toolchain": {
+    "version_output": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "pin": "leanprover/lean4:v4.19.0",
+    "official_release_url": "https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst",
+    "downloaded_archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+    "imports": [
+      "Std"
+    ]
+  },
+  "verification_command": "KV_LEAN=/absolute/path/to/lean-4.19.0-linux/bin/lean formal/check.sh",
+  "verification_exit_code": 0,
+  "log_path": "results/mathematical_kv_2026-12-05/lean_check.log",
+  "certificate_path": "results/mathematical_kv_2026-12-05/certificate_real_layer1_m32.json",
+  "certificate_sha256": "a33a04d89688b4693d2f758180f93a2ab40b1fff3811198f46495c9d2147d965",
+  "source_sha256": {
+    "formal/PooledKV.lean": "54508b19902f356d5f1f38c0e54669e013f46538c91407b4acf66d7861ddb0e3",
+    "formal/CalibratedProfile.lean": "da2b25a2a0084acddbe452fcc2d32f1afd726af919da9773938ea5ab7967eed1",
+    "formal/export_certificate.py": "6286979f0f2af2cb9a4956301678782d9df19b90368b20117f40a9bedaef9d73",
+    "formal/check.sh": "f4acd1c43f0499660d60c6883ab4b98c2c434896d7a082512239e4c621778060",
+    "formal/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "formal/BudgetedProfile.lean": "6473b9f0fa6cb4a0c4658fab811fe3e9b243e0ca362e85796b64e26e83da190f"
+  },
+  "target_tokens": 32,
+  "budget_bytes": 1651456,
+  "choices": [
+    {
+      "size": 1,
+      "cost_ns": 973300,
+      "scratch_bytes": 50544
+    },
+    {
+      "size": 2,
+      "cost_ns": 896736,
+      "scratch_bytes": 104176
+    },
+    {
+      "size": 3,
+      "cost_ns": 1034110,
+      "scratch_bytes": 155752
+    },
+    {
+      "size": 4,
+      "cost_ns": 1701534,
+      "scratch_bytes": 207328
+    },
+    {
+      "size": 5,
+      "cost_ns": 1247916,
+      "scratch_bytes": 258904
+    },
+    {
+      "size": 6,
+      "cost_ns": 1298067,
+      "scratch_bytes": 310480
+    },
+    {
+      "size": 7,
+      "cost_ns": 1341532,
+      "scratch_bytes": 362056
+    },
+    {
+      "size": 8,
+      "cost_ns": 1331915,
+      "scratch_bytes": 413632
+    },
+    {
+      "size": 9,
+      "cost_ns": 1464857,
+      "scratch_bytes": 465208
+    },
+    {
+      "size": 10,
+      "cost_ns": 1576671,
+      "scratch_bytes": 516784
+    },
+    {
+      "size": 11,
+      "cost_ns": 1491359,
+      "scratch_bytes": 568360
+    },
+    {
+      "size": 12,
+      "cost_ns": 1620419,
+      "scratch_bytes": 619936
+    },
+    {
+      "size": 13,
+      "cost_ns": 1624807,
+      "scratch_bytes": 671512
+    },
+    {
+      "size": 14,
+      "cost_ns": 1827823,
+      "scratch_bytes": 723088
+    },
+    {
+      "size": 15,
+      "cost_ns": 1819601,
+      "scratch_bytes": 774664
+    },
+    {
+      "size": 16,
+      "cost_ns": 2011423,
+      "scratch_bytes": 826240
+    },
+    {
+      "size": 17,
+      "cost_ns": 1946799,
+      "scratch_bytes": 877816
+    },
+    {
+      "size": 18,
+      "cost_ns": 2003489,
+      "scratch_bytes": 929392
+    },
+    {
+      "size": 19,
+      "cost_ns": 2057196,
+      "scratch_bytes": 980968
+    },
+    {
+      "size": 20,
+      "cost_ns": 2054231,
+      "scratch_bytes": 1032544
+    },
+    {
+      "size": 21,
+      "cost_ns": 2328284,
+      "scratch_bytes": 1084120
+    },
+    {
+      "size": 22,
+      "cost_ns": 2285465,
+      "scratch_bytes": 1135696
+    },
+    {
+      "size": 23,
+      "cost_ns": 2656584,
+      "scratch_bytes": 1187272
+    },
+    {
+      "size": 24,
+      "cost_ns": 2363022,
+      "scratch_bytes": 1238848
+    },
+    {
+      "size": 25,
+      "cost_ns": 2398804,
+      "scratch_bytes": 1290424
+    },
+    {
+      "size": 26,
+      "cost_ns": 2788093,
+      "scratch_bytes": 1342000
+    },
+    {
+      "size": 27,
+      "cost_ns": 2607439,
+      "scratch_bytes": 1393576
+    },
+    {
+      "size": 28,
+      "cost_ns": 2855332,
+      "scratch_bytes": 1445152
+    },
+    {
+      "size": 29,
+      "cost_ns": 2863624,
+      "scratch_bytes": 1496728
+    },
+    {
+      "size": 30,
+      "cost_ns": 2803453,
+      "scratch_bytes": 1548304
+    },
+    {
+      "size": 31,
+      "cost_ns": 3011542,
+      "scratch_bytes": 1599880
+    },
+    {
+      "size": 32,
+      "cost_ns": 2956852,
+      "scratch_bytes": 1651456
+    }
+  ],
+  "chosen_chunks": [
+    32
+  ],
+  "certified_additive_model_cost_ns": 2956852,
+  "checked_theorems": {
+    "PooledKV.Calibrated.calibrated_plan_optimal": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PooledKV.Calibrated.calibrated_plan_preserves_rows": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PooledKV.additive_regret_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PooledKV.Budgeted.calibrated_plan_optimal": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PooledKV.Budgeted.calibrated_plan_preserves_rows": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "negative_controls": [
+    {
+      "name": "invalid_bellman_edge",
+      "mutation": "dp_cost_ns[1] := cost_ns(size=1) + 1",
+      "exit_code": 1,
+      "rejected_by_decide": true
+    },
+    {
+      "name": "missing_coverage",
+      "mutation": "chunks := [] for positive tokens",
+      "exit_code": 1,
+      "rejected_by_decide": true
+    }
+  ],
+  "boundaries": {
+    "optimality": "Fixed admitted choices and additive integer measured-cost model only.",
+    "reference_cost_regret": "Requires additive reference Nat costs and uniform per-choice error bounds; empirical validity is not proved.",
+    "numerical_semantics": "Rowwise mathematical function and exact list ordering; no floating-point kernel equivalence theorem.",
+    "memory": "Declared per-chunk scratch bytes only; no total allocator/VRAM bound.",
+    "python_refinement": false,
+    "actual_runtime_optimality": false,
+    "gpu_speedup_claim": false
+  },
+  "schema_version": 2,
+  "certificates": [
+    {
+      "certificate_path": "results/mathematical_kv_2026-12-05/certificate_real_layer1_m32.json",
+      "certificate_sha256": "a33a04d89688b4693d2f758180f93a2ab40b1fff3811198f46495c9d2147d965",
+      "target_tokens": 32,
+      "budget_bytes": 1651456,
+      "choices": [
+        {
+          "size": 1,
+          "cost_ns": 973300,
+          "scratch_bytes": 50544
+        },
+        {
+          "size": 2,
+          "cost_ns": 896736,
+          "scratch_bytes": 104176
+        },
+        {
+          "size": 3,
+          "cost_ns": 1034110,
+          "scratch_bytes": 155752
+        },
+        {
+          "size": 4,
+          "cost_ns": 1701534,
+          "scratch_bytes": 207328
+        },
+        {
+          "size": 5,
+          "cost_ns": 1247916,
+          "scratch_bytes": 258904
+        },
+        {
+          "size": 6,
+          "cost_ns": 1298067,
+          "scratch_bytes": 310480
+        },
+        {
+          "size": 7,
+          "cost_ns": 1341532,
+          "scratch_bytes": 362056
+        },
+        {
+          "size": 8,
+          "cost_ns": 1331915,
+          "scratch_bytes": 413632
+        },
+        {
+          "size": 9,
+          "cost_ns": 1464857,
+          "scratch_bytes": 465208
+        },
+        {
+          "size": 10,
+          "cost_ns": 1576671,
+          "scratch_bytes": 516784
+        },
+        {
+          "size": 11,
+          "cost_ns": 1491359,
+          "scratch_bytes": 568360
+        },
+        {
+          "size": 12,
+          "cost_ns": 1620419,
+          "scratch_bytes": 619936
+        },
+        {
+          "size": 13,
+          "cost_ns": 1624807,
+          "scratch_bytes": 671512
+        },
+        {
+          "size": 14,
+          "cost_ns": 1827823,
+          "scratch_bytes": 723088
+        },
+        {
+          "size": 15,
+          "cost_ns": 1819601,
+          "scratch_bytes": 774664
+        },
+        {
+          "size": 16,
+          "cost_ns": 2011423,
+          "scratch_bytes": 826240
+        },
+        {
+          "size": 17,
+          "cost_ns": 1946799,
+          "scratch_bytes": 877816
+        },
+        {
+          "size": 18,
+          "cost_ns": 2003489,
+          "scratch_bytes": 929392
+        },
+        {
+          "size": 19,
+          "cost_ns": 2057196,
+          "scratch_bytes": 980968
+        },
+        {
+          "size": 20,
+          "cost_ns": 2054231,
+          "scratch_bytes": 1032544
+        },
+        {
+          "size": 21,
+          "cost_ns": 2328284,
+          "scratch_bytes": 1084120
+        },
+        {
+          "size": 22,
+          "cost_ns": 2285465,
+          "scratch_bytes": 1135696
+        },
+        {
+          "size": 23,
+          "cost_ns": 2656584,
+          "scratch_bytes": 1187272
+        },
+        {
+          "size": 24,
+          "cost_ns": 2363022,
+          "scratch_bytes": 1238848
+        },
+        {
+          "size": 25,
+          "cost_ns": 2398804,
+          "scratch_bytes": 1290424
+        },
+        {
+          "size": 26,
+          "cost_ns": 2788093,
+          "scratch_bytes": 1342000
+        },
+        {
+          "size": 27,
+          "cost_ns": 2607439,
+          "scratch_bytes": 1393576
+        },
+        {
+          "size": 28,
+          "cost_ns": 2855332,
+          "scratch_bytes": 1445152
+        },
+        {
+          "size": 29,
+          "cost_ns": 2863624,
+          "scratch_bytes": 1496728
+        },
+        {
+          "size": 30,
+          "cost_ns": 2803453,
+          "scratch_bytes": 1548304
+        },
+        {
+          "size": 31,
+          "cost_ns": 3011542,
+          "scratch_bytes": 1599880
+        },
+        {
+          "size": 32,
+          "cost_ns": 2956852,
+          "scratch_bytes": 1651456
+        }
+      ],
+      "chosen_chunks": [
+        32
+      ],
+      "certified_additive_model_cost_ns": 2956852,
+      "negative_controls": [
+        {
+          "name": "invalid_bellman_edge",
+          "mutation": "dp_cost_ns[1] := cost_ns(size=1) + 1",
+          "exit_code": 1,
+          "rejected_by_decide": true
+        },
+        {
+          "name": "missing_coverage",
+          "mutation": "chunks := [] for positive tokens",
+          "exit_code": 1,
+          "rejected_by_decide": true
+        }
+      ],
+      "namespace": "PooledKV.Calibrated",
+      "lean_source": "formal/CalibratedProfile.lean",
+      "status": "PASS"
+    },
+    {
+      "namespace": "PooledKV.Budgeted",
+      "lean_source": "formal/BudgetedProfile.lean",
+      "status": "PASS",
+      "certificate_path": "results/mathematical_kv_2026-12-05/certificate_real_layer1_m32_budget400k.json",
+      "certificate_sha256": "55013cc2b8fdddbf1e020b5da85d03559edcc029c6fe4ced3e64945f80be258a",
+      "target_tokens": 32,
+      "budget_bytes": 400000,
+      "choices": [
+        {
+          "size": 1,
+          "cost_ns": 973300,
+          "scratch_bytes": 50544
+        },
+        {
+          "size": 2,
+          "cost_ns": 896736,
+          "scratch_bytes": 104176
+        },
+        {
+          "size": 3,
+          "cost_ns": 1034110,
+          "scratch_bytes": 155752
+        },
+        {
+          "size": 4,
+          "cost_ns": 1701534,
+          "scratch_bytes": 207328
+        },
+        {
+          "size": 5,
+          "cost_ns": 1247916,
+          "scratch_bytes": 258904
+        },
+        {
+          "size": 6,
+          "cost_ns": 1298067,
+          "scratch_bytes": 310480
+        },
+        {
+          "size": 7,
+          "cost_ns": 1341532,
+          "scratch_bytes": 362056
+        }
+      ],
+      "chosen_chunks": [
+        7,
+        7,
+        7,
+        6,
+        5
+      ],
+      "certified_additive_model_cost_ns": 6570579,
+      "greedy_model_comparison": {
+        "chunks": [
+          7,
+          7,
+          7,
+          7,
+          4
+        ],
+        "cost_ns": 7067662,
+        "difference_ns": 497083,
+        "relative_model_cost_reduction": 0.07033202776250477,
+        "scope": "Arithmetic comparison of fixed additive calibrated-cost sums only; not observed wall-clock speedup."
+      },
+      "negative_controls": [
+        {
+          "name": "invalid_bellman_edge",
+          "mutation": "dp_cost_ns[1] := cost_ns(size=1) + 1",
+          "exit_code": 1,
+          "rejected_by_decide": true
+        },
+        {
+          "name": "feasible_but_nonoptimal_greedy",
+          "mutation": "chunks := [7,7,7,7,4], preserving admitted sizes and exact coverage",
+          "exit_code": 1,
+          "rejected_by_decide": true
+        }
+      ]
+    }
+  ],
+  "legacy_top_level_certificate_fields": "Preserved for the original Calibrated certificate; certificates contains both checked examples."
+}
