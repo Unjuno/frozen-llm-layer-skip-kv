@@ -1,6 +1,6 @@
 # 研究文書ガイド
 
-> **現行仕様：2026-12-02。** 各中間層の線形予測器が「第1Attentionの共有活性＋対象層直前の実状態」から逐次判断する。旧一括予測の仕様・実測は履歴として区別する。正本は01と11。
+> **2026-12-05：保留KVの一括補完を復帰。** 各中間層の線形予測器が「第1Attentionの共有活性＋対象層直前の実状態」から逐次判断する仕様は維持する。予測器の正本は01と11、保存・一括補完の正本は03。旧一括予測の仕様・実測は履歴として区別する。
 
 ## 現行仕様と実験
 
@@ -12,8 +12,9 @@
 | 4 | [13 実験Runbook](13_EXPERIMENT_RUNBOOK.md) | smoke／実重み検証／学習・評価のコマンド |
 | 5 | [03 正確なKV補完](03_KV_CACHE.md) | 実際のSkip経路の層入力から補完する不変条件 |
 | 6 | [04 評価](04_EVALUATION.md)・[05 ゲート](05_GATES.md) | 実行可能性と研究仮説の実証の区別 |
+| 7 | [16 一括KV最適化](16_POOLED_KV_OPTIMIZATION.md) | 保存共有、チャンク射影、Cache一括追加の測定と限界 |
 
-[Qwen3参照実行器](../src/frozen_skip/qwen3_reference.py)／[検証・学習CLI](../experiments/qwen3/run.py)／[一括実行](../scripts/run_pilot.py)／[開発評価](../experiments/qwen3/evaluate.py)。合成smokeはモデル重みの取得を必要としない。実重みの評価はモデルRevisionを固定する。
+[Qwen3実行器](../src/frozen_skip/qwen3_reference.py)／[検証・学習CLI](../experiments/qwen3/run.py)／[実験の一括起動](../scripts/run_pilot.py)／[開発評価](../experiments/qwen3/evaluate.py)／[保留長を変えるKVベンチ](../experiments/qwen3/bench_pooled_kv.py)。合成smokeはモデル重みの取得を必要としない。実重みの評価はモデルRevisionを固定する。`--kv-mode batched` が一括補完、`lazy` が位置ごとの参照である。
 
 ## 履歴資料
 

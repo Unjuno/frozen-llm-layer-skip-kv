@@ -11,6 +11,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -23,6 +24,20 @@ MODEL = "Qwen/Qwen3-0.6B"
 DEFAULT_REVISION = "c1899de289a04d12100db370d81485cdf75e47ca"
 
 
+def positive_int(value):
+    result = int(value)
+    if result < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return result
+
+
+def nonnegative_finite_float(value):
+    result = float(value)
+    if not math.isfinite(result) or result < 0:
+        raise argparse.ArgumentTypeError("must be finite and nonnegative")
+    return result
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--stage", choices=["smoke", "real", "pilot"], default="smoke")
@@ -31,7 +46,11 @@ def main():
     p.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default=None)
     p.add_argument("--tap", choices=["pre_residual", "post_residual"], default="post_residual")
     p.add_argument("--routing", choices=["layerwise", "early_global"], default="layerwise")
-    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager")
+    p.add_argument("--kv-mode", choices=["eager", "lazy", "batched"], default="eager")
+    p.add_argument("--kv-chunk-size", type=positive_int, default=128,
+                   help="Maximum pending positions per batched projection, not retained backlog")
+    p.add_argument("--tolerance", type=nonnegative_finite_float, default=None,
+                   help="Explicit verification gate; batched runs keep the strict reference gate")
     p.add_argument("--seed", type=int, default=20261125)
     p.add_argument("--decode-steps", type=int, default=6)
     p.add_argument("--run-dir", type=Path, default=None)
@@ -78,7 +97,9 @@ def main():
     manifest = {"status": "RUNNING", "stage": args.stage, "source_commit": sha,
                 "tracked_worktree_dirty": dirty, "device": device, "dtype": dtype,
                 "tap": args.tap, "seed": args.seed, "routing": args.routing,
-                "kv_mode": args.kv_mode, "threads": args.threads,
+                "kv_mode": args.kv_mode, "kv_chunk_size": args.kv_chunk_size,
+                "tolerance_explicit_override": args.tolerance,
+                "threads": args.threads,
                 "model_revision": args.revision if args.stage != "smoke" else None,
                 "started_utc": stamp, "commands": [],
                 "training_options": {
@@ -108,7 +129,11 @@ def main():
             raise subprocess.CalledProcessError(proc.returncode, command)
 
     common = ["--device", device, "--dtype", dtype, "--seed", str(args.seed),
-              "--decode-steps", str(args.decode_steps), "--routing", args.routing]
+              "--decode-steps", str(args.decode_steps), "--routing", args.routing,
+              "--kv-chunk-size", str(args.kv_chunk_size)]
+    verification_options = ["--kv-mode", args.kv_mode]
+    if args.tolerance is not None:
+        verification_options += ["--tolerance", str(args.tolerance)]
     cli = [sys.executable, "experiments/qwen3/run.py"]
     try:
         if args.stage == "smoke":
@@ -116,8 +141,9 @@ def main():
             for tap in ("pre_residual", "post_residual"):
                 name = "verify_" + tap
                 step(name, cli + ["verify", "--model", "synthetic", "--tap", tap]
-                     + common + ["--output", str(out / (name + ".json"))])
-            for kv_mode in ("eager", "lazy"):
+                     + common + verification_options
+                     + ["--output", str(out / (name + ".json"))])
+            for kv_mode in ("eager", "lazy", "batched"):
                 name = "smoke_train_" + kv_mode
                 step(name, cli + ["smoke-train", "--model", "synthetic",
                      "--tap", args.tap, "--kv-mode", kv_mode,
@@ -125,11 +151,11 @@ def main():
                      "--checkpoint", str(out / (name + ".pt")),
                      "--output", str(out / (name + ".json"))] + common)
             step("bench_smoke", cli + ["bench", "--model", "synthetic", "--tap", args.tap,
-                 "--warmup", "1", "--repeat", "2"] + common
+                 "--warmup", "1", "--repeat", "2", "--kv-mode", args.kv_mode] + common
                  + ["--output", str(out / "bench_smoke.json")])
         else:
             model_args = ["--model", MODEL, "--revision", args.revision, "--tap", args.tap]
-            step("verify_real", cli + ["verify"] + model_args + common
+            step("verify_real", cli + ["verify"] + model_args + common + verification_options
                  + ["--output", str(out / "verify_real.json")])
             if args.stage == "pilot":
                 ckpt = str(out / "router.pt")
@@ -146,10 +172,11 @@ def main():
                      + model_args + ["--device", device, "--dtype", dtype,
                         "--seed", str(args.seed), "--checkpoint", ckpt,
                         "--dataset", args.dev_dataset, "--kv-mode", args.kv_mode,
+                        "--kv-chunk-size", str(args.kv_chunk_size),
                         "--routing", args.routing, "--max-new-tokens", str(args.max_new_tokens),
                         "--output", str(out / "dev.json")])
                 step("bench", cli + ["bench"] + model_args + common
-                     + ["--warmup", "2", "--repeat", "5",
+                     + ["--warmup", "2", "--repeat", "5", "--kv-mode", args.kv_mode,
                         "--output", str(out / "bench.json")])
         manifest["status"] = "COMPLETED_NOT_SCIENTIFIC_VALIDATION"
         save()

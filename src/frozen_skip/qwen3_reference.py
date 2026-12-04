@@ -9,8 +9,10 @@ The former first-only, all-at-once head remains an explicit legacy baseline.
 KV semantics: Eager means project K/V even when the block is bypassed.
 Lazy means store its true input and reconstruct missing K/V BEFORE the next
 execution of that layer, using the SAME frozen K-projection, K norm, RoPE,
-V-projection and positions. Reconstruction is per position to preserve the
-eager projection shapes; batched GEMM needs a separate numerical contract.
+V-projection and positions. mode='lazy' retains the per-position numerical
+reference. mode='batched' pools pending positions, projects bounded chunks,
+and appends the completed prefix once. Floating-point results can differ
+between these modes; numerical gates must record the actual execution mode.
 CPU synchronizations are deliberately present:
 this reference is NOT a production GPU-fast serving implementation.
 
@@ -29,6 +31,7 @@ from torch import nn
 from transformers import DynamicCache
 
 ROUTING_MODES = ("layerwise", "early_global")
+KV_MODES = ("eager", "lazy", "batched")
 
 
 def _bernoulli_action(logits, exploration, deterministic):
@@ -146,14 +149,18 @@ class Qwen3ReferenceRouter:
     def __init__(self, model: nn.Module, head: Optional[nn.Module] = None,
                  mode: str = "eager", tap: str = "post_residual",
                  exploration: float = 0.05, deterministic: bool = False,
-                 routing: Optional[str] = None):
-        if mode not in {"eager", "lazy"}:
-            raise ValueError("mode must be eager or lazy")
+                 routing: Optional[str] = None, kv_chunk_size: int = 128):
+        if mode not in KV_MODES:
+            raise ValueError("mode must be eager, lazy, or batched")
+        if isinstance(kv_chunk_size, bool) or not isinstance(kv_chunk_size, int) or kv_chunk_size < 1:
+            raise ValueError("kv_chunk_size must be a positive integer")
         if tap not in {"pre_residual", "post_residual"}:
             raise ValueError("tap must be pre_residual or post_residual")
         self.model = model
         self.head = head
         self.mode = mode
+        # Bounds a projection's temporary working set, not total pending memory.
+        self.kv_chunk_size = kv_chunk_size
         self.tap = tap
         self.exploration = exploration
         self.deterministic = deterministic
@@ -174,6 +181,8 @@ class Qwen3ReferenceRouter:
         if any(t != "full_attention" for t in getattr(model.config, "layer_types",
                                                       ["full_attention"] * len(self.layers))):
             raise ValueError("This reference does not support sliding-window layers")
+        if mode != "eager" and getattr(model.model.rotary_emb, "rope_type", "default") != "default":
+            raise ValueError("Deferred KV requires fixed default RoPE; scaled/dynamic RoPE is not validated")
         self.active = False
         self.current_mask = None
         self.current_log_prob = None
@@ -182,6 +191,10 @@ class Qwen3ReferenceRouter:
         self._visited_middle = 0
         self.forced_mask = None
         self.pending = {j: [] for j in range(1, len(self.layers) - 1)}
+        self._shared_source = None
+        self._shared_pending = None
+        self._pending_refs = {}
+        self._pending_hidden_bytes = 0
         self.stats = Counter()
         self.masks = []
         self.log_probs = []
@@ -262,6 +275,8 @@ class Qwen3ReferenceRouter:
                 if not isinstance(cache, DynamicCache) or cp is None or cp.numel() != 1:
                     raise ValueError("Requires DynamicCache and 1-token decoding")
                 if self.current_mask[_idx - 1]:
+                    # A computed block ends the exact-identity sharing segment.
+                    self._shared_source = self._shared_pending = None
                     self._materialize(_idx, cache)
                     actual = cache.layers[_idx].get_seq_length()
                     expected = int(cp[0].item())
@@ -275,17 +290,14 @@ class Qwen3ReferenceRouter:
                                              cp, kwargs["position_embeddings"], cache)
                     self.stats["eager_skip_projections"] += int(cp.numel())
                 else:
-                    self.pending[_idx].append(Pending(
-                        hidden_states.detach().clone(),
-                        kwargs["position_ids"].detach().clone(),
-                        cp.detach().clone()))
-                    self.stats["lazy_deferred_positions"] += 1
+                    self._defer(_idx, hidden_states, kwargs["position_ids"], cp)
                 return hidden_states  # EXACT identity bypass, no attention or MLP
             layer.forward = routed
         return self
 
     def __exit__(self, exc_type, exc, tb):
         self.active = False
+        self._shared_source = self._shared_pending = None
         for layer, original in self._orig:
             layer.forward = original
         for handle in self._hooks:
@@ -339,6 +351,7 @@ class Qwen3ReferenceRouter:
         self.current_tap = None
         self._layer_log_probs = []
         self._visited_middle = 0
+        self._shared_source = self._shared_pending = None
 
     def end_decode(self):
         if (self.current_mask is None or any(x is None for x in self.current_mask)
@@ -357,9 +370,42 @@ class Qwen3ReferenceRouter:
         if self.current_log_prob is not None:
             self.log_probs.append(self.current_log_prob)
         self.active = False
+        self._shared_source = self._shared_pending = None
         return self.current_mask
 
-    def _project_and_append(self, idx, hidden, position_ids, cache_pos, embeddings, cache):
+    def _defer(self, idx, hidden, position_ids, cache_pos):
+        # Adjacent skipped blocks return the very same tensor. One private
+        # immutable snapshot is sufficient for that token/identity segment;
+        # each layer still uses its OWN norm and projection weights later.
+        if self.mode == "batched" and self._shared_source is hidden:
+            row = self._shared_pending
+            self.stats["shared_pending_reuses"] += 1
+        else:
+            row = Pending(hidden.detach().clone(), position_ids.detach().clone(),
+                          cache_pos.detach().clone())
+            self.stats["pending_hidden_clones"] += 1
+            self.stats["pending_hidden_cloned_bytes"] += hidden.numel() * hidden.element_size()
+            if self.mode == "batched":
+                self._shared_source, self._shared_pending = hidden, row
+        self.pending[idx].append(row)
+        key = id(row)
+        if key not in self._pending_refs:
+            self._pending_hidden_bytes += row.hidden.numel() * row.hidden.element_size()
+        self._pending_refs[key] = self._pending_refs.get(key, 0) + 1
+        self.stats["peak_pending_hidden_bytes"] = max(
+            self.stats["peak_pending_hidden_bytes"], self._pending_hidden_bytes)
+        self.stats["lazy_deferred_positions"] += 1
+
+    def _release_pending(self, idx):
+        for row in self.pending[idx]:
+            key = id(row)
+            self._pending_refs[key] -= 1
+            if self._pending_refs[key] == 0:
+                del self._pending_refs[key]
+                self._pending_hidden_bytes -= row.hidden.numel() * row.hidden.element_size()
+        self.pending[idx] = []
+
+    def _project_kv(self, idx, hidden, embeddings):
         attn = self.layers[idx].self_attn
         normalized = self.layers[idx].input_layernorm(hidden)
         batch, seq, _ = normalized.shape
@@ -368,8 +414,14 @@ class Qwen3ReferenceRouter:
         v = attn.v_proj(normalized).view(shape).transpose(1, 2)
         cos, sin = embeddings
         k = (k * cos.unsqueeze(1)) + (rotate_half(k) * sin.unsqueeze(1))
-        cache.update(k, v, idx, {"cos": cos, "sin": sin, "cache_position": cache_pos})
         self.stats["kv_projected_positions"] += seq
+        return k, v
+
+    def _project_and_append(self, idx, hidden, position_ids, cache_pos, embeddings, cache):
+        k, v = self._project_kv(idx, hidden, embeddings)
+        cos, sin = embeddings
+        cache.update(k, v, idx, {"cos": cos, "sin": sin, "cache_position": cache_pos})
+        self.stats["manual_kv_cache_updates"] += 1
 
     def _materialize(self, idx, cache):
         rows = self.pending[idx]
@@ -382,23 +434,64 @@ class Qwen3ReferenceRouter:
         expected = torch.arange(previous_length, previous_length + len(rows), device=cps.device)
         if not torch.equal(cps, expected):
             raise RuntimeError("Deferred positions are not contiguous or ordered")
-        # The reference must retain eager's one-token projection shape.
-        # Stacking positions changes GEMV/GEMM reductions and exceeded the
-        # declared FP32 logit tolerance on the pinned pretrained checkpoint.
-        for row in rows:
-            cos_sin = self.model.model.rotary_emb(row.hidden, row.position_ids)
-            self._project_and_append(idx, row.hidden, row.position_ids,
-                                     row.cache_pos, cos_sin, cache)
-            self.stats["lazy_projection_calls"] += 1
+        if self.mode == "batched":
+            self._materialize_batched(idx, rows, cps, cache)
+        else:
+            # Keep the old operation-shape-preserving reference unchanged.
+            for row in rows:
+                cos_sin = self.model.model.rotary_emb(row.hidden, row.position_ids)
+                self._project_and_append(idx, row.hidden, row.position_ids,
+                                         row.cache_pos, cos_sin, cache)
+                self.stats["lazy_projection_calls"] += 1
+                self.stats["deferred_cache_updates"] += 1
         self.stats["lazy_reconstructed_positions"] += len(rows)
         self.stats["lazy_materialization_calls"] += 1
-        self.pending[idx] = []
+        self._release_pending(idx)
+
+    def _materialize_batched(self, idx, rows, cache_positions, cache):
+        """Project bounded chunks and append once, never a growing output cat.
+
+        DynamicCache's full-attention DynamicLayer consumes pre-rotated K/V;
+        it does not need RoPE coefficients. The output buffers below contain
+        the entire pending prefix, so this is NOT a total memory/backlog cap.
+        """
+        total = len(rows)
+        keys = values = None
+        for start in range(0, total, self.kv_chunk_size):
+            chunk = rows[start:start + self.kv_chunk_size]
+            size = len(chunk)
+            if size == 1:
+                hidden, positions = chunk[0].hidden, chunk[0].position_ids
+            else:
+                hidden = torch.cat([row.hidden for row in chunk], dim=1)
+                positions = torch.cat([row.position_ids for row in chunk], dim=1)
+            embeddings = self.model.model.rotary_emb(hidden, positions)
+            k, v = self._project_kv(idx, hidden, embeddings)
+            self.stats["lazy_projection_calls"] += 1
+            self.stats["lazy_batched_projection_calls"] += 1
+            self.stats["largest_projection_batch"] = max(
+                self.stats["largest_projection_batch"], size)
+            if total == size:
+                keys, values = k, v
+            else:
+                if keys is None:
+                    shape = (*k.shape[:2], total, k.shape[-1])
+                    keys, values = k.new_empty(shape), v.new_empty(shape)
+                keys[:, :, start:start + size, :].copy_(k)
+                values[:, :, start:start + size, :].copy_(v)
+        cache.update(keys, values, idx, {"cache_position": cache_positions})
+        self.stats["manual_kv_cache_updates"] += 1
+        self.stats["deferred_cache_updates"] += 1
 
     def stats_dict(self):
         return {**dict(self.stats),
                 "routing": self.routing,
+                "kv_mode": self.mode,
                 "head_architecture": self.head.architecture if self.head is not None else None,
-                "lazy_reconstruction": "per_position_reference",
+                "lazy_reconstruction": {"eager": "not_applicable", "lazy": "per_position_reference",
+                                        "batched": "batched_chunked"}[self.mode],
+                "kv_chunk_size": self.kv_chunk_size,
+                "pending_hidden_bytes_at_end": self._pending_hidden_bytes,
                 "pending_positions_at_end": sum(len(x) for x in self.pending.values()),
                 "decode_steps": len(self.masks),
                 "executed_masks": self.masks}

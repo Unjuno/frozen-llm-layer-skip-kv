@@ -90,11 +90,12 @@ def test_partially_tagged_checkpoint_cannot_bypass_architecture_guard(setup_mode
                               "early_global", device)
 
 
-@pytest.mark.parametrize("kv_mode", ["eager", "lazy"])
+@pytest.mark.parametrize("kv_mode", ["eager", "lazy", "batched"])
 def test_synthetic_autoregressive_rloo_updates_all_heads_only(setup_model, tmp_path, kv_mode):
     args, model, prompt, revision, device, dtype = setup_model
     args.command = "smoke-train"
     args.kv_mode = kv_mode
+    args.kv_chunk_size = 2
     args.checkpoint = str(tmp_path / "heads.pt")
     args.output = str(tmp_path / "training.json")
     result = smoke_train(model, prompt, revision, device, dtype, args)
@@ -107,6 +108,13 @@ def test_synthetic_autoregressive_rloo_updates_all_heads_only(setup_model, tmp_p
     assert result["checkpoint_roundtrip_masks_match"]
     assert result["environment"]["routing"] == "layerwise"
     assert result["environment"]["kv_mode"] == kv_mode
+    assert result["environment"]["kv_chunk_size"] == 2
+    assert result["environment"]["lazy_reconstruction"] == {
+        "eager": "not_applicable", "lazy": "per_position_reference",
+        "batched": "batched_chunked"}[kv_mode]
+    checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+    assert checkpoint["training_kv_mode"] == kv_mode
+    assert checkpoint["training_kv_chunk_size"] == 2
     assert all(p.grad is None and not p.requires_grad for p in model.parameters())
     for update in result["records"]:
         for rollout in update["rollouts"]:
@@ -128,7 +136,99 @@ def test_verify_exercises_actual_feature_conditioned_decisions(setup_model, tmp_
     assert len(policy["executed_masks"]) == args.decode_steps
 
 
-@pytest.mark.parametrize("kv_mode", ["eager", "lazy"])
+def test_batched_verify_reports_errors_and_retains_reference(setup_model, tmp_path):
+    args, model, prompt, revision, device, dtype = setup_model
+    args.kv_mode = "batched"
+    args.kv_chunk_size = 2
+    args.decode_steps = 7
+    args.output = str(tmp_path / "verification.json")
+    verify(model, prompt, revision, device, dtype, args)
+    result = json.loads((tmp_path / "verification.json").read_text())
+    assert result["status"] == "PASS" and result["batched_checked"]
+    assert result["reference_tolerance"] == result["batched_tolerance"] == 2e-4
+    assert result["environment"]["lazy_reconstruction"] == "batched_chunked"
+    assert result["environment"]["kv_chunk_size"] == 2
+    assert len(result["eager_vs_lazy_fixed_replay"]) == 6
+    assert len(result["eager_vs_batched_fixed_replay"]) == 6
+    burst = next(row for row in result["eager_vs_batched_fixed_replay"]
+                 if row["case"] == "off_then_resume")
+    assert burst["pass"] and burst["masks_match"]
+    assert burst["batched_stats"]["largest_projection_batch"] == 2
+    assert burst["batched_stats"]["lazy_batched_projection_calls"] > 0
+    for key in ("max_abs_logit_diff", "max_relative_logit_diff", "relative_l2_logit_diff"):
+        assert burst[key] >= 0
+    policy = result["feature_selected_eager_vs_batched"]
+    assert policy["pass"] and policy["masks_match"]
+
+
+def test_batched_tolerance_override_does_not_weaken_reference(
+        setup_model, tmp_path, monkeypatch):
+    args, model, prompt, revision, device, dtype = setup_model
+    args.kv_mode = "batched"
+    args.tolerance = 1.0
+    args.output = str(tmp_path / "verification.json")
+    original = experiment_run.run_fixed
+
+    def bad_reference(*values, **options):
+        logits, stats = original(*values, **options)
+        if options.get("mode") == "lazy":
+            logits = logits + 0.01
+        return logits, stats
+
+    monkeypatch.setattr(experiment_run, "run_fixed", bad_reference)
+    with pytest.raises(SystemExit) as error:
+        verify(model, prompt, revision, device, dtype, args)
+    assert error.value.code == 2
+    result = json.loads((tmp_path / "verification.json").read_text())
+    assert result["status"] == "FAIL"
+    assert result["reference_tolerance"] == 2e-4
+    assert result["batched_tolerance"] == 1.0
+    assert result["tolerance_explicit_override"]
+    assert not all(row["pass"] for row in result["eager_vs_lazy_fixed_replay"])
+    assert all(row["pass"] for row in result["eager_vs_batched_fixed_replay"])
+
+
+@pytest.mark.parametrize("option,value", [
+    ("--kv-chunk-size", "0"), ("--kv-chunk-size", "-1"),
+    ("--tolerance", "nan"), ("--tolerance", "inf"), ("--tolerance", "-1"),
+])
+def test_invalid_batching_options_are_rejected(option, value):
+    with pytest.raises(SystemExit):
+        make_parser().parse_args(["verify", option, value])
+
+
+def test_pilot_forwards_batch_configuration_to_each_stage(tmp_path, monkeypatch):
+    import sys
+    from scripts import run_pilot
+
+    run_dir = tmp_path / "pilot"
+    monkeypatch.setattr(sys, "argv", [
+        "run_pilot.py", "--stage", "pilot", "--device", "cpu",
+        "--kv-mode", "batched", "--kv-chunk-size", "7", "--tolerance", "0.0007",
+        "--run-dir", str(run_dir)])
+    monkeypatch.setattr(run_pilot.subprocess, "check_output",
+                        lambda command, **unused: "a" * 40 if command[1] == "rev-parse" else "")
+    commands = []
+
+    def record(command, **unused):
+        commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(run_pilot.subprocess, "run", record)
+    assert run_pilot.main() == 0
+    assert len(commands) == 4
+    for command in commands:
+        assert command[command.index("--kv-mode") + 1] == "batched"
+        assert command[command.index("--kv-chunk-size") + 1] == "7"
+    verification = commands[0]
+    assert verification[verification.index("--tolerance") + 1] == "0.0007"
+    assert all("--tolerance" not in command for command in commands[1:])
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    assert manifest["kv_mode"] == "batched" and manifest["kv_chunk_size"] == 7
+    assert manifest["tolerance_explicit_override"] == 0.0007
+
+
+@pytest.mark.parametrize("kv_mode", ["eager", "lazy", "batched"])
 def test_evaluation_executes_every_layer_head_and_preserves_all_on(setup_model, kv_mode):
     args, model, prompt, _, device, _ = setup_model
 
@@ -152,10 +252,10 @@ def test_evaluation_executes_every_layer_head_and_preserves_all_on(setup_model, 
         handles.append(layer.register_forward_hook(record_call))
     try:
         native, _, _ = generate(model, tokenizer, "unused", "native", head,
-                                 5, args.tap, device, kv_mode=kv_mode)
+                                 5, args.tap, device, kv_mode=kv_mode, kv_chunk_size=2)
         learned, _, active_rate = generate(
             model, tokenizer, "unused", "learned", head, 5, args.tap, device,
-            kv_mode=kv_mode)
+            kv_mode=kv_mode, kv_chunk_size=2)
     finally:
         for handle in handles:
             handle.remove()

@@ -1,0 +1,6084 @@
+{
+  "status": "PASS_NUMERIC_AND_MEASURED",
+  "execution_kind": "CPU",
+  "environment": {
+    "datetime_utc": "2026-12-04T17:05:18.028946+00:00",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_threads": 1,
+    "cuda_version": null,
+    "transformers": "4.57.3",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "dtype": "torch.bfloat16",
+    "device": "cpu",
+    "gpu_name": null,
+    "attention_backend": "eager",
+    "batch": 1,
+    "num_layers": 28,
+    "hidden_size": 1024,
+    "seed": 20261205,
+    "decode_steps": 68,
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "head_architecture": "layerwise_pre_state_v1",
+    "kv_mode": "batched",
+    "lazy_reconstruction": "batched_chunked",
+    "kv_chunk_size": 128,
+    "input_features": "first_attention_tap + current_pre_layer_hidden",
+    "method": "correctness reference: Python mask branching / no compile",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_clock_locked": false,
+    "cpu_clock_note": "uncontrolled; snapshot frequencies do not describe all trials",
+    "cpu_mhz_snapshot": {
+      "median": 2300.0,
+      "min": 2300.0,
+      "max": 2300.0
+    },
+    "compared_kv_modes": [
+      "eager",
+      "lazy",
+      "batched"
+    ],
+    "gpu_clock_locked": false,
+    "gpu_clock_note": "not locked or sampled; use external clock control for GPU claims"
+  },
+  "source": {
+    "file_sha256": {
+      "experiments/qwen3/bench_pooled_kv.py": "4e575ceca2bf7367859128a0a1f938b3a4e5573aef3d0ffbae158f9d6a0fccdf",
+      "src/frozen_skip/qwen3_reference.py": "15b651cd3a80bd9998eba8bca5fe2b10f81298707d4a89c9b55f0f20748f97d8",
+      "experiments/qwen3/run.py": "1382b6672dc83642ad1b4d667679388d0cb0640cb053da60b85e35ab29a465ac"
+    },
+    "commit": "93041f919180a17bc2cca628c4b3ddeff71230c9",
+    "worktree_dirty": true
+  },
+  "configuration": {
+    "model": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cpu",
+    "dtype": "bfloat16",
+    "prompt": "Reply with one integer only. What is 3 + 4?",
+    "tap": "post_residual",
+    "routing": "layerwise",
+    "backlogs": [
+      1,
+      4,
+      16,
+      32
+    ],
+    "cycles": 2,
+    "tail": 2,
+    "kv_chunk_size": 128,
+    "warmup": 2,
+    "repeat": 7,
+    "threads": 1,
+    "seed": 20261205,
+    "tolerance": null,
+    "output": "results/pooled_kv_2026-12-05/bench_real_bf16.json"
+  },
+  "rows": [
+    {
+      "backlog_per_resume": 1,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 26,
+      "decode_tokens": 6,
+      "mask_pattern": "all intermediate layers OFF for backlog tokens, then ON; repeat; OFF tail",
+      "mask_sha256": "763a68c03bc4ea8fd19462d148b14bc7a3527188702d50084965a49864ded32e",
+      "replay_token_sha256": "ba2b228afe94f3ef474380bcc9f5925756b194c8e109142551581afc46ee11fe",
+      "expected_reconstructed_positions": 52,
+      "expected_pending_positions": 52,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "lazy_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 32,
+              "actual_key_length": 32,
+              "actual_value_length": 32,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 32,
+              "actual_key_length": 32,
+              "actual_value_length": 32,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "batched_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 32,
+              "actual_key_length": 32,
+              "actual_value_length": 32,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 30,
+              "actual_key_length": 30,
+              "actual_value_length": 30,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 32,
+              "actual_key_length": 32,
+              "actual_value_length": 32,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "decode including saving, norm, RoPE, materialization, cache writes and routing probes; excludes prefill/load",
+      "timings": {
+        "eager": {
+          "median_s": 0.7701693959970726,
+          "p10_s": 0.7005392668012064,
+          "p90_s": 0.964589169403189,
+          "min_s": 0.6823532319976948,
+          "max_s": 1.0182335199933732,
+          "trials": 7,
+          "raw_wall_seconds": [
+            1.0182335199933732,
+            0.6823532319976948,
+            0.9288262690097326,
+            0.7126632900035474,
+            0.7701693959970726,
+            0.7786918320052791,
+            0.7227925570041407
+          ]
+        },
+        "lazy": {
+          "median_s": 0.7828657739883056,
+          "p10_s": 0.6672793098026887,
+          "p90_s": 0.9055866952025099,
+          "min_s": 0.6493064489914104,
+          "max_s": 0.9099231190048158,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.9026957460009726,
+            0.7554341210052371,
+            0.8061849430087022,
+            0.6493064489914104,
+            0.9099231190048158,
+            0.6792612170102075,
+            0.7828657739883056
+          ]
+        },
+        "batched": {
+          "median_s": 0.9592139219894307,
+          "p10_s": 0.6744590884016362,
+          "p90_s": 0.9701139732031152,
+          "min_s": 0.6523460379976314,
+          "max_s": 0.970699142999365,
+          "trials": 7,
+          "raw_wall_seconds": [
+            0.9697238600056153,
+            0.9592139219894307,
+            0.970699142999365,
+            0.9658379699976649,
+            0.6523460379976314,
+            0.6892011220043059,
+            0.7664649859943893
+          ]
+        }
+      },
+      "observed_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 0.9568631802226081,
+          "p10": 0.7272691078280131,
+          "p90": 1.1501541357758773,
+          "raw_paired_ratios": [
+            1.050024199659764,
+            0.7113671062889488,
+            0.9568631802226081,
+            0.7378704421873893,
+            1.1806148135138501,
+            1.1298470172838955,
+            0.9430209731843272
+          ]
+        },
+        "lazy": {
+          "median": 0.9308791741968125,
+          "p10": 0.7414423095615819,
+          "p90": 1.1707777023551587,
+          "raw_paired_ratios": [
+            0.9308791741968125,
+            0.7875554177095868,
+            0.8305198874675731,
+            0.6722726473395743,
+            1.3948473141613833,
+            0.9855776424664086,
+            1.0213979611510087
+          ]
+        }
+      },
+      "validated_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 0.9568631802226081,
+          "p10": 0.7272691078280131,
+          "p90": 1.1501541357758773,
+          "raw_paired_ratios": [
+            1.050024199659764,
+            0.7113671062889488,
+            0.9568631802226081,
+            0.7378704421873893,
+            1.1806148135138501,
+            1.1298470172838955,
+            0.9430209731843272
+          ]
+        },
+        "lazy": {
+          "median": 0.9308791741968125,
+          "p10": 0.7414423095615819,
+          "p90": 1.1707777023551587,
+          "raw_paired_ratios": [
+            0.9308791741968125,
+            0.7875554177095868,
+            0.8305198874675731,
+            0.6722726473395743,
+            1.3948473141613833,
+            0.9855776424664086,
+            1.0213979611510087
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than 1 means batched was faster; no validated ratio when numerical gate fails",
+      "warmup_orders": [
+        [
+          "batched",
+          "lazy",
+          "eager"
+        ],
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ],
+        [
+          "eager",
+          "batched",
+          "lazy"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ],
+        [
+          "batched",
+          "lazy",
+          "eager"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "batched",
+          "lazy",
+          "eager"
+        ]
+      ],
+      "audit_stats": {
+        "eager": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "kv_projected_positions": 104,
+          "manual_kv_cache_updates": 104,
+          "eager_skip_projections": 104,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 6
+        },
+        "lazy": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "pending_hidden_clones": 104,
+          "pending_hidden_cloned_bytes": 212992,
+          "peak_pending_hidden_bytes": 106496,
+          "lazy_deferred_positions": 104,
+          "kv_projected_positions": 52,
+          "manual_kv_cache_updates": 52,
+          "lazy_projection_calls": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 52,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 6
+        },
+        "batched": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 8192,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 104,
+          "shared_pending_reuses": 100,
+          "kv_projected_positions": 52,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 1,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 52,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 6
+        }
+      },
+      "last_measured_stats": {
+        "lazy": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "pending_hidden_clones": 104,
+          "pending_hidden_cloned_bytes": 212992,
+          "peak_pending_hidden_bytes": 106496,
+          "lazy_deferred_positions": 104,
+          "kv_projected_positions": 52,
+          "manual_kv_cache_updates": 52,
+          "lazy_projection_calls": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 52,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.7828657739883056
+        },
+        "eager": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "kv_projected_positions": 104,
+          "manual_kv_cache_updates": 104,
+          "eager_skip_projections": 104,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.7227925570041407
+        },
+        "batched": {
+          "first_attention_calls": 6,
+          "tap_reads": 6,
+          "head_probe_calls": 156,
+          "layerwise_decisions": 156,
+          "skipped_middle": 104,
+          "pending_hidden_clones": 4,
+          "pending_hidden_cloned_bytes": 8192,
+          "peak_pending_hidden_bytes": 4096,
+          "lazy_deferred_positions": 104,
+          "shared_pending_reuses": 100,
+          "kv_projected_positions": 52,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 1,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 52,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 6,
+          "first_block_mlp_invocations": 7,
+          "decode_wall_seconds": 0.7664649859943893
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 4,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 26,
+      "decode_tokens": 12,
+      "mask_pattern": "all intermediate layers OFF for backlog tokens, then ON; repeat; OFF tail",
+      "mask_sha256": "05429f0698937af4a9558f99357827da594b41d2ae5d4cc71c7c277ac074c394",
+      "replay_token_sha256": "d10aad9c6a8d383cacbc278becd6955aafa4b7df4d9c64d9c76e6a7daacd2e3b",
+      "expected_reconstructed_positions": 208,
+      "expected_pending_positions": 52,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "lazy_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "batched_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 36,
+              "actual_key_length": 36,
+              "actual_value_length": 36,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 38,
+              "actual_key_length": 38,
+              "actual_value_length": 38,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "decode including saving, norm, RoPE, materialization, cache writes and routing probes; excludes prefill/load",
+      "timings": {
+        "eager": {
+          "median_s": 1.3671616700012237,
+          "p10_s": 1.2480489350040442,
+          "p90_s": 1.5334413435979515,
+          "min_s": 1.2436748480104143,
+          "max_s": 1.6074643840111094,
+          "trials": 7,
+          "raw_wall_seconds": [
+            1.323865226993803,
+            1.6074643840111094,
+            1.2436748480104143,
+            1.2509649929997977,
+            1.3671616700012237,
+            1.4840926499891793,
+            1.443531900004018
+          ]
+        },
+        "lazy": {
+          "median_s": 1.2114042680041166,
+          "p10_s": 1.1413061752042268,
+          "p90_s": 1.4172844861983322,
+          "min_s": 1.1354549859970575,
+          "max_s": 1.4816375719965436,
+          "trials": 7,
+          "raw_wall_seconds": [
+            1.2114042680041166,
+            1.1692285019962583,
+            1.4816375719965436,
+            1.253692234007758,
+            1.1452069680090062,
+            1.1354549859970575,
+            1.3743824289995246
+          ]
+        },
+        "batched": {
+          "median_s": 1.2066802420013119,
+          "p10_s": 1.0750088746048276,
+          "p90_s": 1.374797266398673,
+          "min_s": 0.9926440600102069,
+          "max_s": 1.3812336620030692,
+          "trials": 7,
+          "raw_wall_seconds": [
+            1.1299187510012416,
+            1.3705063359957421,
+            1.3277915270009544,
+            1.3812336620030692,
+            1.2047823059983784,
+            0.9926440600102069,
+            1.2066802420013119
+          ]
+        }
+      },
+      "observed_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.171646391230079,
+          "p10": 0.9242641997186632,
+          "p90": 1.315806395940159,
+          "raw_paired_ratios": [
+            1.171646391230079,
+            1.1728981776966432,
+            0.9366491822850143,
+            0.9056867258691368,
+            1.1347790079538767,
+            1.4950904455862246,
+            1.196283696176115
+          ]
+        },
+        "lazy": {
+          "median": 1.0721162622805127,
+          "p10": 0.8858511942735748,
+          "p90": 1.1409345773957822,
+          "raw_paired_ratios": [
+            1.0721162622805127,
+            0.8531361521555861,
+            1.1158661144216495,
+            0.9076612223522339,
+            0.9505509520742809,
+            1.143869219330625,
+            1.1389781494392202
+          ]
+        }
+      },
+      "validated_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.171646391230079,
+          "p10": 0.9242641997186632,
+          "p90": 1.315806395940159,
+          "raw_paired_ratios": [
+            1.171646391230079,
+            1.1728981776966432,
+            0.9366491822850143,
+            0.9056867258691368,
+            1.1347790079538767,
+            1.4950904455862246,
+            1.196283696176115
+          ]
+        },
+        "lazy": {
+          "median": 1.0721162622805127,
+          "p10": 0.8858511942735748,
+          "p90": 1.1409345773957822,
+          "raw_paired_ratios": [
+            1.0721162622805127,
+            0.8531361521555861,
+            1.1158661144216495,
+            0.9076612223522339,
+            0.9505509520742809,
+            1.143869219330625,
+            1.1389781494392202
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than 1 means batched was faster; no validated ratio when numerical gate fails",
+      "warmup_orders": [
+        [
+          "eager",
+          "batched",
+          "lazy"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "lazy",
+          "batched",
+          "eager"
+        ],
+        [
+          "lazy",
+          "batched",
+          "eager"
+        ],
+        [
+          "batched",
+          "lazy",
+          "eager"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "eager",
+          "batched",
+          "lazy"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ]
+      ],
+      "audit_stats": {
+        "eager": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "kv_projected_positions": 260,
+          "manual_kv_cache_updates": 260,
+          "eager_skip_projections": 260,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 12
+        },
+        "lazy": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "pending_hidden_clones": 260,
+          "pending_hidden_cloned_bytes": 532480,
+          "peak_pending_hidden_bytes": 212992,
+          "lazy_deferred_positions": 260,
+          "kv_projected_positions": 208,
+          "manual_kv_cache_updates": 208,
+          "lazy_projection_calls": 208,
+          "deferred_cache_updates": 208,
+          "lazy_reconstructed_positions": 208,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 12
+        },
+        "batched": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 20480,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 260,
+          "shared_pending_reuses": 250,
+          "kv_projected_positions": 208,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 4,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 208,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 12
+        }
+      },
+      "last_measured_stats": {
+        "eager": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "kv_projected_positions": 260,
+          "manual_kv_cache_updates": 260,
+          "eager_skip_projections": 260,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 1.443531900004018
+        },
+        "lazy": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "pending_hidden_clones": 260,
+          "pending_hidden_cloned_bytes": 532480,
+          "peak_pending_hidden_bytes": 212992,
+          "lazy_deferred_positions": 260,
+          "kv_projected_positions": 208,
+          "manual_kv_cache_updates": 208,
+          "lazy_projection_calls": 208,
+          "deferred_cache_updates": 208,
+          "lazy_reconstructed_positions": 208,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 1.3743824289995246
+        },
+        "batched": {
+          "first_attention_calls": 12,
+          "tap_reads": 12,
+          "head_probe_calls": 312,
+          "layerwise_decisions": 312,
+          "skipped_middle": 260,
+          "pending_hidden_clones": 10,
+          "pending_hidden_cloned_bytes": 20480,
+          "peak_pending_hidden_bytes": 8192,
+          "lazy_deferred_positions": 260,
+          "shared_pending_reuses": 250,
+          "kv_projected_positions": 208,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 4,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 208,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 12,
+          "first_block_mlp_invocations": 13,
+          "decode_wall_seconds": 1.2066802420013119
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 16,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 26,
+      "decode_tokens": 36,
+      "mask_pattern": "all intermediate layers OFF for backlog tokens, then ON; repeat; OFF tail",
+      "mask_sha256": "ccd5c15821db6ae569f0e81da32a5a9643a4221ecc08cf1ac5467daa75f5fa89",
+      "replay_token_sha256": "cc178ba510ac3ccb873a89a85927eaabcd2031b43d5b0a1a970f6be7c56ff3cc",
+      "expected_reconstructed_positions": 832,
+      "expected_pending_positions": 52,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "lazy_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 62,
+              "actual_key_length": 62,
+              "actual_value_length": 62,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 62,
+              "actual_key_length": 62,
+              "actual_value_length": 62,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "batched_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 62,
+              "actual_key_length": 62,
+              "actual_value_length": 62,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 60,
+              "actual_key_length": 60,
+              "actual_value_length": 60,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 62,
+              "actual_key_length": 62,
+              "actual_value_length": 62,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "decode including saving, norm, RoPE, materialization, cache writes and routing probes; excludes prefill/load",
+      "timings": {
+        "eager": {
+          "median_s": 3.6195674290065654,
+          "p10_s": 3.262911857798463,
+          "p90_s": 4.066432864600211,
+          "min_s": 3.2381936620076885,
+          "max_s": 4.363125357995159,
+          "trials": 7,
+          "raw_wall_seconds": [
+            3.6195674290065654,
+            3.279390654992312,
+            3.2381936620076885,
+            3.6338620989990886,
+            3.430556762003107,
+            4.363125357995159,
+            3.868637869003578
+          ]
+        },
+        "lazy": {
+          "median_s": 3.5008554270025343,
+          "p10_s": 3.0884989966027208,
+          "p90_s": 3.8701759062038037,
+          "min_s": 3.0267784210009268,
+          "max_s": 4.117072248001932,
+          "trials": 7,
+          "raw_wall_seconds": [
+            3.6598812190059107,
+            3.0267784210009268,
+            3.1296460470039165,
+            3.373804585004109,
+            3.5008554270025343,
+            3.7055783450050512,
+            4.117072248001932
+          ]
+        },
+        "batched": {
+          "median_s": 2.5621243409987073,
+          "p10_s": 2.325803023201297,
+          "p90_s": 2.712997434599674,
+          "min_s": 2.290116689997376,
+          "max_s": 2.7249878279981203,
+          "trials": 7,
+          "raw_wall_seconds": [
+            2.7249878279981203,
+            2.290116689997376,
+            2.349593912003911,
+            2.5621243409987073,
+            2.603885143995285,
+            2.4546061440050835,
+            2.7050038390007103
+          ]
+        }
+      },
+      "observed_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.4183004473477745,
+          "p10": 1.3239630238982352,
+          "p90": 1.5701954677992707,
+          "raw_paired_ratios": [
+            1.3282875585046694,
+            1.431975352747667,
+            1.3781929062141263,
+            1.4183004473477745,
+            1.3174762219885836,
+            1.777525640376676,
+            1.4301783284835339
+          ]
+        },
+        "lazy": {
+          "median": 1.3430816759627873,
+          "p10": 1.3197218559207042,
+          "p90": 1.5145939848810466,
+          "raw_paired_ratios": [
+            1.3430816759627873,
+            1.3216699542958201,
+            1.3319944484937476,
+            1.3167997083580305,
+            1.34447382791661,
+            1.5096427400604506,
+            1.5220208521119407
+          ]
+        }
+      },
+      "validated_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.4183004473477745,
+          "p10": 1.3239630238982352,
+          "p90": 1.5701954677992707,
+          "raw_paired_ratios": [
+            1.3282875585046694,
+            1.431975352747667,
+            1.3781929062141263,
+            1.4183004473477745,
+            1.3174762219885836,
+            1.777525640376676,
+            1.4301783284835339
+          ]
+        },
+        "lazy": {
+          "median": 1.3430816759627873,
+          "p10": 1.3197218559207042,
+          "p90": 1.5145939848810466,
+          "raw_paired_ratios": [
+            1.3430816759627873,
+            1.3216699542958201,
+            1.3319944484937476,
+            1.3167997083580305,
+            1.34447382791661,
+            1.5096427400604506,
+            1.5220208521119407
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than 1 means batched was faster; no validated ratio when numerical gate fails",
+      "warmup_orders": [
+        [
+          "batched",
+          "lazy",
+          "eager"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "batched",
+          "eager"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ],
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ]
+      ],
+      "audit_stats": {
+        "eager": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "kv_projected_positions": 884,
+          "manual_kv_cache_updates": 884,
+          "eager_skip_projections": 884,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 36
+        },
+        "lazy": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 884,
+          "pending_hidden_cloned_bytes": 1810432,
+          "peak_pending_hidden_bytes": 851968,
+          "lazy_deferred_positions": 884,
+          "kv_projected_positions": 832,
+          "manual_kv_cache_updates": 832,
+          "lazy_projection_calls": 832,
+          "deferred_cache_updates": 832,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 36
+        },
+        "batched": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 32768,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 16,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 36
+        }
+      },
+      "last_measured_stats": {
+        "eager": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "kv_projected_positions": 884,
+          "manual_kv_cache_updates": 884,
+          "eager_skip_projections": 884,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 3.868637869003578
+        },
+        "lazy": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 884,
+          "pending_hidden_cloned_bytes": 1810432,
+          "peak_pending_hidden_bytes": 851968,
+          "lazy_deferred_positions": 884,
+          "kv_projected_positions": 832,
+          "manual_kv_cache_updates": 832,
+          "lazy_projection_calls": 832,
+          "deferred_cache_updates": 832,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 4.117072248001932
+        },
+        "batched": {
+          "first_attention_calls": 36,
+          "tap_reads": 36,
+          "head_probe_calls": 936,
+          "layerwise_decisions": 936,
+          "skipped_middle": 884,
+          "pending_hidden_clones": 34,
+          "pending_hidden_cloned_bytes": 69632,
+          "peak_pending_hidden_bytes": 32768,
+          "lazy_deferred_positions": 884,
+          "shared_pending_reuses": 850,
+          "kv_projected_positions": 832,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 16,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 832,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 36,
+          "first_block_mlp_invocations": 37,
+          "decode_wall_seconds": 2.7050038390007103
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    },
+    {
+      "backlog_per_resume": 32,
+      "cycles": 2,
+      "unused_tail": 2,
+      "prompt_tokens": 26,
+      "decode_tokens": 68,
+      "mask_pattern": "all intermediate layers OFF for backlog tokens, then ON; repeat; OFF tail",
+      "mask_sha256": "900e81d6d98b9d0ba600f9fd8520026d65dd3bec37ed7f8fd3d0af4b7b0ee626",
+      "replay_token_sha256": "72f4fae63443cf5f5a03de703f61a6ff8b3478cd80706b39af34c8adc6311d15",
+      "expected_reconstructed_positions": 1664,
+      "expected_pending_positions": 52,
+      "numerical_status": "PASS",
+      "numerical_comparisons": {
+        "lazy_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 94,
+              "actual_key_length": 94,
+              "actual_value_length": 94,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 94,
+              "actual_key_length": 94,
+              "actual_value_length": 94,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        },
+        "batched_vs_eager": {
+          "pass": true,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0.0,
+          "logits": {
+            "same_shape": true,
+            "finite": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "rms_abs": 0.0
+          },
+          "cache": [
+            {
+              "layer": 0,
+              "expected_length": 94,
+              "actual_key_length": 94,
+              "actual_value_length": 94,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 1,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 2,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 3,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 4,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 5,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 6,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 7,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 8,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 9,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 10,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 11,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 12,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 13,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 14,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 15,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 16,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 17,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 18,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 19,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 20,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 21,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 22,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 23,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 24,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 25,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 26,
+              "expected_length": 92,
+              "actual_key_length": 92,
+              "actual_value_length": 92,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            },
+            {
+              "layer": 27,
+              "expected_length": 94,
+              "actual_key_length": 94,
+              "actual_value_length": 94,
+              "key": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              },
+              "value": {
+                "same_shape": true,
+                "finite": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "rms_abs": 0.0
+              }
+            }
+          ],
+          "max_abs_cache": 0.0,
+          "cache_lengths_pass": true,
+          "pending_pass": true,
+          "expected_pending": 52,
+          "actual_pending": 52,
+          "masks_match": true,
+          "argmax_agreement": 1.0
+        }
+      },
+      "timing_scope": "decode including saving, norm, RoPE, materialization, cache writes and routing probes; excludes prefill/load",
+      "timings": {
+        "eager": {
+          "median_s": 6.241573188992334,
+          "p10_s": 5.965402796998387,
+          "p90_s": 6.814772797800834,
+          "min_s": 5.7865698899986455,
+          "max_s": 7.050398447987391,
+          "trials": 7,
+          "raw_wall_seconds": [
+            6.084624734998215,
+            6.084808132000035,
+            5.7865698899986455,
+            6.657689031009795,
+            6.241573188992334,
+            6.264314410989755,
+            7.050398447987391
+          ]
+        },
+        "lazy": {
+          "median_s": 6.556085616000928,
+          "p10_s": 6.25692894179956,
+          "p90_s": 6.9770986638061006,
+          "min_s": 6.2415571410092525,
+          "max_s": 7.079785794005147,
+          "trials": 7,
+          "raw_wall_seconds": [
+            6.556085616000928,
+            6.344008505999227,
+            6.908640577006736,
+            6.587743427997339,
+            7.079785794005147,
+            6.2415571410092525,
+            6.267176808993099
+          ]
+        },
+        "batched": {
+          "median_s": 4.765163739997661,
+          "p10_s": 4.392704050603788,
+          "p90_s": 5.279766189793008,
+          "min_s": 4.307766006997554,
+          "max_s": 5.634269479996874,
+          "trials": 7,
+          "raw_wall_seconds": [
+            4.765163739997661,
+            5.634269479996874,
+            4.307766006997554,
+            4.847999018005794,
+            4.449329413007945,
+            5.043430662990431,
+            4.7451301099936245
+          ]
+        }
+      },
+      "observed_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.3432878853212817,
+          "p10": 1.1772300321572988,
+          "p90": 1.4360143588997027,
+          "raw_paired_ratios": [
+            1.2768973044777685,
+            1.0799639870976514,
+            1.3432878853212817,
+            1.3732859693829744,
+            1.4028121115835188,
+            1.2420740621970636,
+            1.4858177298739788
+          ]
+        },
+        "lazy": {
+          "median": 1.3588582430668854,
+          "p10": 1.1929243785036339,
+          "p90": 1.5962273800585887,
+          "raw_paired_ratios": [
+            1.3758363770316413,
+            1.12596824282582,
+            1.603764124092235,
+            1.3588582430668854,
+            1.5912028840361578,
+            1.237561802288843,
+            1.3207597397158664
+          ]
+        }
+      },
+      "validated_baseline_over_batched_ratios": {
+        "eager": {
+          "median": 1.3432878853212817,
+          "p10": 1.1772300321572988,
+          "p90": 1.4360143588997027,
+          "raw_paired_ratios": [
+            1.2768973044777685,
+            1.0799639870976514,
+            1.3432878853212817,
+            1.3732859693829744,
+            1.4028121115835188,
+            1.2420740621970636,
+            1.4858177298739788
+          ]
+        },
+        "lazy": {
+          "median": 1.3588582430668854,
+          "p10": 1.1929243785036339,
+          "p90": 1.5962273800585887,
+          "raw_paired_ratios": [
+            1.3758363770316413,
+            1.12596824282582,
+            1.603764124092235,
+            1.3588582430668854,
+            1.5912028840361578,
+            1.237561802288843,
+            1.3207597397158664
+          ]
+        }
+      },
+      "ratio_interpretation": "greater than 1 means batched was faster; no validated ratio when numerical gate fails",
+      "warmup_orders": [
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ],
+        [
+          "eager",
+          "lazy",
+          "batched"
+        ]
+      ],
+      "measured_orders": [
+        [
+          "eager",
+          "batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ],
+        [
+          "lazy",
+          "eager",
+          "batched"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ],
+        [
+          "eager",
+          "batched",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "batched",
+          "eager"
+        ],
+        [
+          "batched",
+          "eager",
+          "lazy"
+        ]
+      ],
+      "audit_stats": {
+        "eager": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "kv_projected_positions": 1716,
+          "manual_kv_cache_updates": 1716,
+          "eager_skip_projections": 1716,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 68
+        },
+        "lazy": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "pending_hidden_clones": 1716,
+          "pending_hidden_cloned_bytes": 3514368,
+          "peak_pending_hidden_bytes": 1703936,
+          "lazy_deferred_positions": 1716,
+          "kv_projected_positions": 1664,
+          "manual_kv_cache_updates": 1664,
+          "lazy_projection_calls": 1664,
+          "deferred_cache_updates": 1664,
+          "lazy_reconstructed_positions": 1664,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 68
+        },
+        "batched": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 135168,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 1716,
+          "shared_pending_reuses": 1650,
+          "kv_projected_positions": 1664,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 32,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 1664,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 68
+        }
+      },
+      "last_measured_stats": {
+        "eager": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "kv_projected_positions": 1716,
+          "manual_kv_cache_updates": 1716,
+          "eager_skip_projections": 1716,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "eager",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "not_applicable",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 0,
+          "pending_positions_at_end": 0,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 7.050398447987391
+        },
+        "batched": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "pending_hidden_clones": 66,
+          "pending_hidden_cloned_bytes": 135168,
+          "peak_pending_hidden_bytes": 65536,
+          "lazy_deferred_positions": 1716,
+          "shared_pending_reuses": 1650,
+          "kv_projected_positions": 1664,
+          "lazy_projection_calls": 52,
+          "lazy_batched_projection_calls": 52,
+          "largest_projection_batch": 32,
+          "manual_kv_cache_updates": 52,
+          "deferred_cache_updates": 52,
+          "lazy_reconstructed_positions": 1664,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "batched",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "batched_chunked",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 4096,
+          "pending_positions_at_end": 52,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 4.7451301099936245
+        },
+        "lazy": {
+          "first_attention_calls": 68,
+          "tap_reads": 68,
+          "head_probe_calls": 1768,
+          "layerwise_decisions": 1768,
+          "skipped_middle": 1716,
+          "pending_hidden_clones": 1716,
+          "pending_hidden_cloned_bytes": 3514368,
+          "peak_pending_hidden_bytes": 1703936,
+          "lazy_deferred_positions": 1716,
+          "kv_projected_positions": 1664,
+          "manual_kv_cache_updates": 1664,
+          "lazy_projection_calls": 1664,
+          "deferred_cache_updates": 1664,
+          "lazy_reconstructed_positions": 1664,
+          "lazy_materialization_calls": 52,
+          "executed_middle": 52,
+          "routing": "layerwise",
+          "kv_mode": "lazy",
+          "head_architecture": "layerwise_pre_state_v1",
+          "lazy_reconstruction": "per_position_reference",
+          "kv_chunk_size": 128,
+          "pending_hidden_bytes_at_end": 106496,
+          "pending_positions_at_end": 52,
+          "decode_steps": 68,
+          "first_block_mlp_invocations": 69,
+          "decode_wall_seconds": 6.267176808993099
+        }
+      },
+      "cuda_peak_allocated_bytes": null
+    }
+  ],
+  "uncertainty": "Unfixed clocks, OS load, allocator/kernel warmup and finite repetitions; p10/p90 are empirical trial spreads, not confidence intervals.",
+  "claim_scope": "Fixed replay and forced burst masks on the declared model/device only. Not task quality, learned policy, serving throughput or cross-device speed."
+}

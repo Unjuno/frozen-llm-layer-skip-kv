@@ -31,10 +31,30 @@ from frozen_skip.qwen3_reference import (
 
 
 ROUTING_MODES = ("layerwise", "early_global")
+KV_MODES = ("eager", "lazy", "batched")
+LAZY_RECONSTRUCTIONS = {
+    "eager": "not_applicable",
+    "lazy": "per_position_reference",
+    "batched": "batched_chunked",
+}
 HEAD_ARCHITECTURES = {
     "layerwise": "layerwise_pre_state_v1",
     "early_global": "early_global_v1",
 }
+
+
+def positive_int(value):
+    result = int(value)
+    if result < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return result
+
+
+def nonnegative_finite_float(value):
+    result = float(value)
+    if not math.isfinite(result) or result < 0:
+        raise argparse.ArgumentTypeError("must be finite and nonnegative")
+    return result
 
 
 def default_device(value):
@@ -126,7 +146,8 @@ def metadata(model, args, revision, device, dtype):
         "routing": getattr(args, "routing", "layerwise"),
         "head_architecture": HEAD_ARCHITECTURES[getattr(args, "routing", "layerwise")],
         "kv_mode": getattr(args, "kv_mode", "eager"),
-        "lazy_reconstruction": "per_position_reference",
+        "lazy_reconstruction": LAZY_RECONSTRUCTIONS[getattr(args, "kv_mode", "eager")],
+        "kv_chunk_size": getattr(args, "kv_chunk_size", 128),
         "input_features": ("first_attention_tap + current_pre_layer_hidden"
                            if getattr(args, "routing", "layerwise") == "layerwise"
                            else "first_attention_tap_only"),
@@ -176,7 +197,7 @@ def sync(device):
 
 def run_fixed(model, prompt, tokens, masks=None, mode="eager",
               head_probe=False, tap="post_residual", measure=False,
-              routing="layerwise", head=None, deterministic=True):
+              routing="layerwise", head=None, deterministic=True, kv_chunk_size=128):
     """Replay identical tokens with native, forced-mask, or head-selected routing.
 
     With neither masks nor head this is the native path. A supplied head makes
@@ -199,7 +220,8 @@ def run_fixed(model, prompt, tokens, masks=None, mode="eager",
             for p in head.parameters():
                 p.requires_grad_(False)
         router = Qwen3ReferenceRouter(model, head=head, mode=mode, tap=tap,
-                                     routing=routing, deterministic=deterministic)
+                                     routing=routing, deterministic=deterministic,
+                                     kv_chunk_size=kv_chunk_size)
     try:
         with torch.no_grad():
             # Prefill all layers once. Do NOT route during prefill.
@@ -236,56 +258,116 @@ def run_fixed(model, prompt, tokens, masks=None, mode="eager",
         "decode_wall_seconds": seconds if measure else None}
 
 
+def logit_difference(reference, actual):
+    """Report absolute and relative error; only the stated absolute gate passes.
+
+    Near-zero reference logits make elementwise relative error unstable, so its
+    denominator floor is recorded and a relative L2 error is included as well.
+    These diagnostics never silently replace the predeclared pass criterion.
+    """
+    reference = reference.double()
+    actual = actual.double()
+    delta = (reference - actual).abs()
+    floor = 1e-6
+    return {
+        "max_abs_logit_diff": float(delta.max()),
+        "max_relative_logit_diff": float((delta / reference.abs().clamp_min(floor)).max()),
+        "relative_l2_logit_diff": float(
+            torch.linalg.vector_norm(delta) / torch.linalg.vector_norm(reference).clamp_min(floor)),
+        "relative_error_denominator_floor": floor,
+        "argmax_agreement_fraction": float(
+            (reference.argmax(dim=-1) == actual.argmax(dim=-1)).double().mean()),
+    }
+
+
 def verify(model, prompt, revision, device, dtype, args):
     tokens = replay_tokens(model, prompt, args.decode_steps)
     nmid = len(model.model.layers) - 2
-    tol = args.tolerance if args.tolerance is not None else (
-        5e-2 if dtype in (torch.float16, torch.bfloat16) else 2e-4)
+    default_tol = 5e-2 if dtype in (torch.float16, torch.bfloat16) else 2e-4
+    tol = args.tolerance if args.tolerance is not None else default_tol
+    check_batched = args.kv_mode == "batched"
+    # An explicit batched tolerance must not weaken the retained reference gate.
+    reference_tol = default_tol if check_batched else tol
+    chunk_size = getattr(args, "kv_chunk_size", 128)
     native, nstats = run_fixed(model, prompt, tokens)
     all_masks = [[1] * nmid for _ in tokens]
     all_on, astats = run_fixed(
         model, prompt, tokens, all_masks, head_probe=True, tap=args.tap,
-        routing=args.routing)
+        routing=args.routing, kv_chunk_size=chunk_size)
     expected_calls = len(tokens) * (nmid if args.routing == "layerwise" else 1)
     full_delta = float((native - all_on).abs().max())
-    all_on_pass = (full_delta <= tol and astats["first_attention_calls"] == len(tokens)
+    all_on_pass = (full_delta <= reference_tol and astats["first_attention_calls"] == len(tokens)
                    and astats["head_probe_calls"] == expected_calls
                    and astats["tap_reads"] == len(tokens))
     mlp_pass = astats["first_block_mlp_invocations"] == len(tokens) + 1
     rows = []
+    batched_rows = []
     for name, masks in mask_cases(nmid, len(tokens)).items():
         eager, es = run_fixed(model, prompt, tokens, masks, mode="eager", tap=args.tap,
-                             routing=args.routing)
+                             routing=args.routing, kv_chunk_size=chunk_size)
         lazy, ls = run_fixed(model, prompt, tokens, masks, mode="lazy", tap=args.tap,
-                            routing=args.routing)
-        diff = float((eager - lazy).abs().max())
+                            routing=args.routing, kv_chunk_size=chunk_size)
+        differences = logit_difference(eager, lazy)
         # Under exact full-context cache semantics, every deferred position
         # before the last ON must be reconstructed; after it may remain pending.
         missing = sum(len(tokens) -
                       max([i + 1 for i, row in enumerate(masks) if row[j]] or [0])
                       for j in range(nmid))
         actual_pending = ls["pending_positions_at_end"]
-        row_pass = diff <= tol and actual_pending == missing
+        row_pass = differences["max_abs_logit_diff"] <= reference_tol and actual_pending == missing
         rows.append({"case": name, "pass": row_pass,
-                     "max_abs_logit_diff": diff,
+                     **differences,
                      "eager_skip_projected": es.get("eager_skip_projections", 0),
                      "lazy_reconstructed": ls.get("lazy_reconstructed_positions", 0),
                      "lazy_pending_at_end": actual_pending,
                      "expected_pending": missing})
+        if check_batched:
+            batched, bs = run_fixed(model, prompt, tokens, masks, mode="batched",
+                                    tap=args.tap, routing=args.routing,
+                                    kv_chunk_size=chunk_size)
+            batch_differences = logit_difference(eager, batched)
+            masks_match = es["executed_masks"] == bs["executed_masks"]
+            batch_pass = (batch_differences["max_abs_logit_diff"] <= tol
+                          and bs["pending_positions_at_end"] == missing and masks_match)
+            batched_rows.append({"case": name, "pass": batch_pass,
+                                 **batch_differences,
+                                 "masks_match": masks_match,
+                                 "expected_pending": missing,
+                                 "batched_stats": bs})
     # Exercise actual feature-conditioned decisions too. These randomly
     # initialized weights test execution semantics, not a learned quality gain.
     head = make_mask_head(model.config.hidden_size, len(model.model.layers),
                           routing=args.routing).to(device=device, dtype=torch.float32)
     pe, pes = run_fixed(model, prompt, tokens, head=head, mode="eager",
-                        tap=args.tap, routing=args.routing)
+                        tap=args.tap, routing=args.routing, kv_chunk_size=chunk_size)
     pl, pls = run_fixed(model, prompt, tokens, head=head, mode="lazy",
-                        tap=args.tap, routing=args.routing)
-    pdiff = float((pe - pl).abs().max())
-    policy_pass = (pdiff <= tol and pes["executed_masks"] == pls["executed_masks"]
+                        tap=args.tap, routing=args.routing, kv_chunk_size=chunk_size)
+    policy_differences = logit_difference(pe, pl)
+    policy_pass = (policy_differences["max_abs_logit_diff"] <= reference_tol
+                   and pes["executed_masks"] == pls["executed_masks"]
                    and pes["head_policy_calls"] == expected_calls
                    and pls["head_policy_calls"] == expected_calls)
+    batched_policy = None
+    if check_batched:
+        pb, pbs = run_fixed(model, prompt, tokens, head=head, mode="batched",
+                            tap=args.tap, routing=args.routing, kv_chunk_size=chunk_size)
+        batch_differences = logit_difference(pe, pb)
+        masks_match = pes["executed_masks"] == pbs["executed_masks"]
+        batched_policy = {
+            "pass": (batch_differences["max_abs_logit_diff"] <= tol and masks_match
+                     and pbs["head_policy_calls"] == expected_calls),
+            **batch_differences,
+            "masks_match": masks_match,
+            "head_policy_calls": pbs["head_policy_calls"],
+            "expected_head_calls": expected_calls,
+            "executed_masks": pbs["executed_masks"],
+            "head_status": "randomly_initialized_execution_check_only",
+            "batched_stats": pbs,
+        }
+    batched_pass = (not check_batched or
+                    (all(row["pass"] for row in batched_rows) and batched_policy["pass"]))
     result = {
-        "status": "PASS" if all_on_pass and mlp_pass and policy_pass
+        "status": "PASS" if all_on_pass and mlp_pass and policy_pass and batched_pass
                   and all(x["pass"] for x in rows)
                   else "FAIL",
         "environment": metadata(model, args, revision, device, dtype),
@@ -297,13 +379,19 @@ def verify(model, prompt, revision, device, dtype, args):
         "first_layer_mlp_pass": mlp_pass,
         "eager_vs_lazy_fixed_replay": rows,
         "feature_selected_eager_vs_lazy": {
-            "pass": policy_pass, "max_abs_logit_diff": pdiff,
+            "pass": policy_pass, **policy_differences,
             "masks_match": pes["executed_masks"] == pls["executed_masks"],
             "head_policy_calls": pes["head_policy_calls"],
             "expected_head_calls": expected_calls,
             "executed_masks": pes["executed_masks"],
             "head_status": "randomly_initialized_execution_check_only",
         },
+        "eager_vs_batched_fixed_replay": batched_rows,
+        "feature_selected_eager_vs_batched": batched_policy,
+        "batched_checked": check_batched,
+        "reference_tolerance": reference_tol,
+        "batched_tolerance": tol if check_batched else None,
+        "tolerance_explicit_override": args.tolerance is not None,
         "tolerance": tol,
         "claim_scope": "numeric replay correctness only: NOT accuracy or GPU speed",
     }
@@ -324,19 +412,25 @@ def benchmark(model, prompt, revision, device, dtype, args):
         ("fixed_skip", cases["single_skip"], "eager"),
         ("dynamic_eager", cases["alternating"], "eager"),
         ("dynamic_lazy", cases["alternating"], "lazy"),
+        ("dynamic_batched", cases["alternating"], "batched"),
+        ("burst_eager", cases["off_then_resume"], "eager"),
+        ("burst_lazy", cases["off_then_resume"], "lazy"),
+        ("burst_batched", cases["off_then_resume"], "batched"),
     ]:
         for _ in range(args.warmup):
             run_fixed(model, prompt, tokens, masks, mode=mode, tap=args.tap,
-                      head_probe=masks is not None, measure=True, routing=args.routing)
+                      head_probe=masks is not None, measure=True, routing=args.routing,
+                      kv_chunk_size=args.kv_chunk_size)
         times = []
         for _ in range(args.repeat):
             _, stats = run_fixed(model, prompt, tokens, masks, mode=mode,
                                  tap=args.tap, measure=True, head_probe=masks is not None,
-                                 routing=args.routing)
+                                 routing=args.routing, kv_chunk_size=args.kv_chunk_size)
             times.append(stats["decode_wall_seconds"])
         result_rows.append({
             "mode": label, "median_s": statistics.median(times),
             "min_s": min(times), "max_s": max(times),
+            "kv_mode": mode, "kv_chunk_size": args.kv_chunk_size,
             "individual_wall_seconds": times})
     save_json(args.output, {
         "status": "MEASURED_CPU_WALL" if device.type == "cpu" else "MEASURED_GPU_WALL",
@@ -356,7 +450,8 @@ def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
     cache = DynamicCache(config=model.config)
     controller = Qwen3ReferenceRouter(
         model, head=head, mode=args.kv_mode, tap=args.tap,
-        exploration=args.exploration, routing=args.routing)
+        exploration=args.exploration, routing=args.routing,
+        kv_chunk_size=getattr(args, "kv_chunk_size", 128))
     ids = []
     with torch.no_grad():
         initial = model(input_ids=input_ids, past_key_values=cache,
@@ -423,6 +518,8 @@ def head_checkpoint(head, model, args, revision, **extra):
         "model_id": args.model, "model_revision": revision,
         "head_state_dict": head.state_dict(),
         "training_kv_mode": args.kv_mode,
+        "training_kv_chunk_size": getattr(args, "kv_chunk_size", 128),
+        "training_lazy_reconstruction": LAZY_RECONSTRUCTIONS[args.kv_mode],
         **extra,
     }
 
@@ -624,9 +721,11 @@ def smoke_train(model, prompt, revision, device, dtype, args):
         model, args.model, revision, args.tap, args.routing, device)
     tokens = replay_tokens(model, prompt, args.decode_steps)
     before, bs = run_fixed(model, prompt, tokens, head=head, tap=args.tap,
-                           mode=args.kv_mode, routing=args.routing)
+                           mode=args.kv_mode, routing=args.routing,
+                           kv_chunk_size=getattr(args, "kv_chunk_size", 128))
     after, afs = run_fixed(model, prompt, tokens, head=restored, tap=args.tap,
-                           mode=args.kv_mode, routing=args.routing)
+                           mode=args.kv_mode, routing=args.routing,
+                           kv_chunk_size=getattr(args, "kv_chunk_size", 128))
     difference = float((before - after).abs().max())
     if difference != 0 or bs["executed_masks"] != afs["executed_masks"]:
         raise RuntimeError("Head checkpoint roundtrip changed routed execution")
@@ -661,13 +760,16 @@ def make_parser():
                    choices=["pre_residual", "post_residual"])
     p.add_argument("--routing", choices=ROUTING_MODES, default="layerwise",
                    help="layerwise: first tap + current layer input; early_global: historical baseline")
-    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager",
-                   help="KV handling during training/evaluation; verify compares both modes")
+    p.add_argument("--kv-mode", choices=KV_MODES, default="eager",
+                   help="eager, per-position lazy reference, or pooled batched KV; verify always checks reference")
+    p.add_argument("--kv-chunk-size", type=positive_int, default=128,
+                   help="Maximum pending positions per batched projection; does not bound retained backlog")
     p.add_argument("--prompt", default="Reply with one integer only. What is 3 + 4?")
     p.add_argument("--decode-steps", type=int, default=6)
     p.add_argument("--seed", type=int, default=20261125)
     p.add_argument("--output", default=None)
-    p.add_argument("--tolerance", type=float, default=None)
+    p.add_argument("--tolerance", type=nonnegative_finite_float, default=None,
+                   help="Explicit absolute logit gate; batched runs retain the dtype-default reference gate")
     p.add_argument("--warmup", type=int, default=2)
     p.add_argument("--repeat", type=int, default=5)
     p.add_argument("--dataset", default=None)

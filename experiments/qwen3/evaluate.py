@@ -16,15 +16,15 @@ from transformers import DynamicCache
 
 from frozen_skip.qwen3_reference import Qwen3ReferenceRouter
 if __package__:
-    from .run import (ROUTING_MODES, load_head_checkpoint, load_model,
-                      metadata, normalize, save_json)
+    from .run import (KV_MODES, ROUTING_MODES, load_head_checkpoint, load_model,
+                      metadata, normalize, positive_int, save_json)
 else:
-    from run import (ROUTING_MODES, load_head_checkpoint, load_model,
-                     metadata, normalize, save_json)
+    from run import (KV_MODES, ROUTING_MODES, load_head_checkpoint, load_model,
+                     metadata, normalize, positive_int, save_json)
 
 
 def generate(model, tokenizer, prompt, mode, head, max_tokens, tap, device,
-             routing="layerwise", kv_mode="eager"):
+             routing="layerwise", kv_mode="eager", kv_chunk_size=128):
     ids = tokenizer.apply_chat_template(
         [{"role": "user", "content": prompt}],
         tokenize=True, add_generation_prompt=True, enable_thinking=False,
@@ -35,7 +35,8 @@ def generate(model, tokenizer, prompt, mode, head, max_tokens, tap, device,
     if mode != "native":
         controller = Qwen3ReferenceRouter(model, head=head if mode == "learned" else None,
                                            mode=kv_mode, tap=tap, exploration=0.0,
-                                           routing=routing, deterministic=True)
+                                           routing=routing, deterministic=True,
+                                           kv_chunk_size=kv_chunk_size)
     generated = []
     with torch.no_grad():
         prefill = model(input_ids=ids, past_key_values=cache,
@@ -89,7 +90,9 @@ def main():
     p.add_argument("--tap", default="post_residual",
                    choices=["pre_residual", "post_residual"])
     p.add_argument("--routing", choices=ROUTING_MODES, default="layerwise")
-    p.add_argument("--kv-mode", choices=["eager", "lazy"], default="eager")
+    p.add_argument("--kv-mode", choices=KV_MODES, default="eager")
+    p.add_argument("--kv-chunk-size", type=positive_int, default=128,
+                   help="Maximum pending positions per batched projection, not retained backlog")
     p.add_argument("--max-new-tokens", type=int, default=16)
     p.add_argument("--seed", type=int, default=20261125)
     p.add_argument("--output", default=None)
@@ -122,7 +125,8 @@ def main():
         for mode in modes:
             text, seconds, rate = generate(
                 model, tokenizer, item["prompt"], mode, head, args.max_new_tokens,
-                args.tap, device, routing=args.routing, kv_mode=args.kv_mode)
+                args.tap, device, routing=args.routing, kv_mode=args.kv_mode,
+                kv_chunk_size=args.kv_chunk_size)
             output["modes"][mode] = {
                 "generated": text, "exact": int(normalize(text) == normalize(item["answer"])),
                 "decode_wall_s": seconds, "mean_active_middle": rate}
@@ -141,6 +145,7 @@ def main():
         "model": args.model, "revision": revision, "tap": args.tap,
         "routing": args.routing, "head_architecture": head.architecture,
         "kv_mode": args.kv_mode,
+        "kv_chunk_size": args.kv_chunk_size,
         "dataset_sha256": hashlib.sha256(data_bytes).hexdigest(),
         "device": str(device), "dtype": str(dtype), "examples": len(rows),
         "modes": summaries, "per_example": rows,

@@ -1,0 +1,83 @@
+{
+  "work_date_jst": "2026-12-05",
+  "base_commit": "93041f919180a17bc2cca628c4b3ddeff71230c9",
+  "scope": "Restore and optimize deferred K/V batching; no new router policy or quality claim",
+  "source_file_sha256": {
+    "src/frozen_skip/__init__.py": "69194c1840b5775613c51f48b78200e840c721cfa0983b3b302e730becb6240d",
+    "src/frozen_skip/qwen3_reference.py": "15b651cd3a80bd9998eba8bca5fe2b10f81298707d4a89c9b55f0f20748f97d8",
+    "experiments/cpu_reference/run_cpu_reference.py": "6d4c9bc8157e13d9a89f4a2b79900bb7c30b9c86ea573f6b0027765fd9647fee",
+    "experiments/qwen3/bench_kv_projection.py": "3732d3828a80209313ff467970d8cdfb7dca2700620b6cf4fece3b383510cf77",
+    "experiments/qwen3/bench_pooled_kv.py": "4e575ceca2bf7367859128a0a1f938b3a4e5573aef3d0ffbae158f9d6a0fccdf",
+    "experiments/qwen3/evaluate.py": "d17e50b909914791f890f1388471c7d2fa3a6012eed8d49cc5157a01ab95eadd",
+    "experiments/qwen3/probe_early_activation.py": "0ea5247ea06efd9deb0ae5097b5f2adc74d461ceeb9c26c1e50a02a3db72f2e0",
+    "experiments/qwen3/probe_early_activation_v2.py": "a58f941ae23a2f23d995ea182e234f8cea936f45871524a9d37c74fc8fe9dbc0",
+    "experiments/qwen3/probe_within_prompt.py": "e2b25e3c81c5ae2a43375698d531a8e7e13c7926ee5ac704fb81e8689123a3e2",
+    "experiments/qwen3/run.py": "1382b6672dc83642ad1b4d667679388d0cb0640cb053da60b85e35ab29a465ac",
+    "scripts/run_pilot.py": "819988ee75ac5cdadc3b03bf7d3997ec1cb71e65c9253f6da8c84305a0437541",
+    "tests/test_experiment_cli.py": "9ca0885fe08c2d6d7f1592ced2d54b5d0020a42d3eae2c3503589d2f9887043c",
+    "tests/test_pooled_benchmark.py": "c023f071e61282fdc00eb973c5414f1248c85f52c67b415504a869ec7195d854",
+    "tests/test_pooled_kv.py": "9e5b839612b55bf9b3b5eb57a46d53da9257521fc1ba6db82e39c30c02735d78",
+    "tests/test_qwen3_reference.py": "0ec6395c1c528c61ed523a550a328f6eb0374704a1cc9519a519ca6bf4b3ae8b"
+  },
+  "tests": {
+    "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests",
+    "exit_code": 0,
+    "passed": 79,
+    "stdout_summary": "79 passed in 14.70s",
+    "evidence": "captured execution tool stdout; not a statistical sample count"
+  },
+  "completed": {
+    "pretrained_cpu_bf16_verification": {
+      "file": "verify_real_bf16.json",
+      "status": "PASS",
+      "fixed_cases": 6,
+      "feature_selected_masks_match": true,
+      "max_abs_logit_diff": 0.0
+    },
+    "pretrained_cpu_bf16_benchmark": {
+      "file": "bench_real_bf16.json",
+      "status": "PASS_NUMERIC_AND_MEASURED",
+      "backlogs": [
+        1,
+        4,
+        16,
+        32
+      ]
+    },
+    "synthetic_cpu_fp32_benchmark": {
+      "file": "bench_synthetic_fp32.json",
+      "status": "PASS_NUMERIC_AND_MEASURED",
+      "backlogs": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "kv_chunk_size": 8,
+      "timing_note": "Final file regenerated after real-model benchmark; earlier overlapping trial not retained as performance evidence"
+    }
+  },
+  "incomplete_attempts": [
+    {
+      "command": "python experiments/qwen3/run.py verify --model Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca --device cpu --dtype float32 --decode-steps 6 --kv-mode batched --kv-chunk-size 128",
+      "exit_code": 137,
+      "result_file_created": false,
+      "cause": "Not established. Available memory was limited; no numerical verdict can be inferred from termination."
+    }
+  ],
+  "not_claimed": [
+    "GPU speed or correctness",
+    "Task-quality improvement",
+    "Learned-policy speedup",
+    "FP32 pretrained batched validation in this session",
+    "Universal optimal chunk size",
+    "Total RAM/VRAM cap"
+  ],
+  "artifacts": {
+    "bench_real_bf16.json": "804ba88d35eb9adb95d95b685de0e577a3bd40a7e3b9079d7849540f58e2b298",
+    "bench_synthetic_fp32.json": "c22adcc14cdd2ad7b719800efb937b7da53c68a6bb6534b3d3ad442d3928c6e6",
+    "verify_real_bf16.json": "95cb066c2398e1425c66cc101a2f05b6e9f66c974e6cfb0fcba7f240214d1938"
+  }
+}
