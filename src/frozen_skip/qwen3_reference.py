@@ -30,7 +30,24 @@ import torch
 from torch import nn
 from transformers import DynamicCache
 
-ROUTING_MODES = ("layerwise", "early_global")
+LAYERWISE_ROUTING_MODES = (
+    "layerwise", "layerwise_current_only", "layerwise_shared_only", "layerwise_constant",
+)
+ROUTING_MODES = (*LAYERWISE_ROUTING_MODES, "early_global")
+HEAD_ARCHITECTURES = {
+    "layerwise": "layerwise_pre_state_v1",
+    "layerwise_current_only": "layerwise_current_only_v1",
+    "layerwise_shared_only": "layerwise_shared_only_v1",
+    "layerwise_constant": "layerwise_constant_v1",
+    "early_global": "early_global_v1",
+}
+INPUT_FEATURES = {
+    "layerwise": "first_attention_tap + current_pre_layer_hidden",
+    "layerwise_current_only": "zero + current_pre_layer_hidden",
+    "layerwise_shared_only": "first_attention_tap + zero",
+    "layerwise_constant": "zero + zero (learned per-layer bias)",
+    "early_global": "first_attention_tap_only",
+}
 KV_MODES = ("eager", "lazy", "batched")
 
 
@@ -81,8 +98,12 @@ class LayerwiseLinearMaskHead(nn.Module):
     routing = "layerwise"
     architecture = "layerwise_pre_state_v1"
 
-    def __init__(self, hidden_size: int, num_hidden_layers: int):
+    def __init__(self, hidden_size: int, num_hidden_layers: int, routing="layerwise"):
         super().__init__()
+        if routing not in LAYERWISE_ROUTING_MODES:
+            raise ValueError(f"Unknown layerwise routing: {routing}")
+        self.routing = routing
+        self.architecture = HEAD_ARCHITECTURES[routing]
         if hidden_size < 1 or num_hidden_layers < 3:
             raise ValueError("Requires positive hidden size and at least three layers")
         self.hidden_size = hidden_size
@@ -99,7 +120,15 @@ class LayerwiseLinearMaskHead(nn.Module):
                 or first_tap.shape[-1] != self.hidden_size):
             raise ValueError("Both activation inputs must have shape [batch, hidden_size]")
         linear = self.heads[layer_index]
-        features = torch.cat((first_tap.detach(), current_state.detach()), dim=-1)
+        # Preserve the shape and dispatcher for all input ablations. Inactive
+        # columns have zero input and zero gradient; the constant control learns
+        # only a bias, not a token-dependent state. No backbone gradients.
+        shared, current = first_tap.detach(), current_state.detach()
+        if self.routing in ("layerwise_current_only", "layerwise_constant"):
+            shared = torch.zeros_like(shared)
+        if self.routing in ("layerwise_shared_only", "layerwise_constant"):
+            current = torch.zeros_like(current)
+        features = torch.cat((shared, current), dim=-1)
         return linear(features.to(dtype=linear.weight.dtype)).squeeze(-1)
 
     def act_layer(self, layer_index: int, first_tap: torch.Tensor,
@@ -112,8 +141,8 @@ class LayerwiseLinearMaskHead(nn.Module):
 
 
 def make_mask_head(hidden_size: int, num_hidden_layers: int, routing="layerwise"):
-    if routing == "layerwise":
-        return LayerwiseLinearMaskHead(hidden_size, num_hidden_layers)
+    if routing in LAYERWISE_ROUTING_MODES:
+        return LayerwiseLinearMaskHead(hidden_size, num_hidden_layers, routing=routing)
     if routing == "early_global":
         return LinearMaskHead(hidden_size, num_hidden_layers)
     raise ValueError(f"Unknown routing mode: {routing}")
@@ -223,7 +252,7 @@ class Qwen3ReferenceRouter:
                 raise ValueError("Only batch=1, one decode token is supported")
             self.current_tap = tensor[:, -1, :].detach()
             self.stats["tap_reads"] += 1
-            if self.routing == "layerwise":
+            if self.routing in LAYERWISE_ROUTING_MODES:
                 # Do not choose future decisions from an incomplete state.
                 return
             if self.forced_mask is None:
@@ -276,7 +305,7 @@ class Qwen3ReferenceRouter:
                 middle_index = _idx - 1
                 if middle_index != self._visited_middle:
                     raise RuntimeError("Intermediate layers must be visited once in order")
-                if self.routing == "layerwise":
+                if self.routing in LAYERWISE_ROUTING_MODES:
                     self._select_layer(middle_index, hidden_states)
                 self._visited_middle += 1
                 cache = kwargs.get("past_key_values")
@@ -355,7 +384,7 @@ class Qwen3ReferenceRouter:
             forced_mask = [bool(x) for x in forced_mask]
         self.forced_mask = forced_mask
         self.active = True
-        self.current_mask = [None] * self.n_middle if self.routing == "layerwise" else None
+        self.current_mask = [None] * self.n_middle if self.routing in LAYERWISE_ROUTING_MODES else None
         self.current_log_prob = None
         self.current_tap = None
         self._layer_log_probs = []

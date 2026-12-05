@@ -15,6 +15,7 @@ import torch
 from transformers import DynamicCache
 
 from frozen_skip.qwen3_reference import Qwen3ReferenceRouter
+from frozen_skip.task_data import jsonl_bytes, check_task_rows, task_exact, dataset_scope
 if __package__:
     from .run import (KV_MODES, ROUTING_MODES, add_kv_plan_arguments, bind_kv_planner,
                       checkpoint_kv_compatibility, load_head_checkpoint, load_model,
@@ -88,6 +89,7 @@ def make_parser():
     p.add_argument("--revision", required=True, help="Immutable checkpoint SHA")
     p.add_argument("--checkpoint", required=True, help="Head-only pilot checkpoint")
     p.add_argument("--dataset", default="data/pilot/dev_arithmetic.jsonl")
+    p.add_argument("--limit-examples", type=positive_int, default=None)
     p.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     p.add_argument("--dtype", default="auto", choices=["auto", "float32", "bfloat16", "float16"])
     p.add_argument("--tap", default="post_residual",
@@ -128,10 +130,17 @@ def main():
     for q in head.parameters():
         q.requires_grad_(False)
     data_bytes = Path(args.dataset).read_bytes()
-    examples = [json.loads(line) for line in data_bytes.decode("utf-8").splitlines()
-                if line.strip()]
-    if not examples or any("prompt" not in row or "answer" not in row for row in examples):
-        raise ValueError("Evaluation dataset must contain prompt/answer JSONL rows")
+    examples = jsonl_bytes(data_bytes)
+    check_task_rows(examples)
+    examples, data_scope = dataset_scope(data_bytes, examples, operation="evaluate",
+                                         limit=args.limit_examples)
+    task = data_scope["task"]
+    if checkpoint.get("dataset_sha256") == data_scope["dataset_sha256"]:
+        raise ValueError("Training and evaluation data are identical")
+    if task == "gsm8k" and checkpoint.get("dataset_split") != "train":
+        raise ValueError("GSM8K checkpoint must originate from the registered train split")
+    if checkpoint.get("task", "legacy_exact") != task:
+        raise ValueError("Checkpoint/task mismatch")
     rows = []
     modes = ["native", "every_other", "every_fourth", "learned"]
     for item in examples:
@@ -143,7 +152,7 @@ def main():
                 kv_chunk_size=args.kv_chunk_size,
                 kv_planner=planner if mode != "native" else None)
             output["modes"][mode] = {
-                "generated": text, "exact": int(normalize(text) == normalize(item["answer"])),
+                "generated": text, "exact": int(task_exact(text, item["answer"], task)),
                 "decode_wall_s": seconds, "mean_active_middle": rate}
         rows.append(output)
     summaries = {}
@@ -163,14 +172,15 @@ def main():
         "kv_chunk_size": args.kv_chunk_size,
         "checkpoint_execution_compatibility": checkpoint_kv_compatibility(
             checkpoint, args, planner),
-        "dataset_sha256": hashlib.sha256(data_bytes).hexdigest(),
+        **data_scope,
+        "checkpoint_sha256": hashlib.sha256(Path(args.checkpoint).read_bytes()).hexdigest(),
         "device": str(device), "dtype": str(dtype), "examples": len(rows),
         "modes": summaries, "per_example": rows,
         "limitations": [
             "Supplied JSONL dev set; this runner does not establish benchmark validity",
             "every_other/every_fourth are not the best fixed masks",
             "Python reference dispatcher; batch=1; cache mode recorded explicitly",
-            "Decode wall time includes CPU synchronization and varies by answer length",
+            "Decode wall time includes CPU synchronization and varies by answer length; not a speed comparison",
             "No statistical power or quality noninferiority conclusion"]
     }
     save_json(args.output, result)

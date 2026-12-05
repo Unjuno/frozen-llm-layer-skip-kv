@@ -27,20 +27,17 @@ from transformers.utils import is_offline_mode
 
 from frozen_skip.qwen3_reference import (
     Qwen3ReferenceRouter, initialize_mask_head, make_mask_head,
+    ROUTING_MODES, LAYERWISE_ROUTING_MODES, HEAD_ARCHITECTURES, INPUT_FEATURES,
 )
 from frozen_skip.kv_planner import load_bound_planner
+from frozen_skip.task_data import jsonl_bytes, check_task_rows, task_exact, numeric_answer, dataset_scope
 
 
-ROUTING_MODES = ("layerwise", "early_global")
 KV_MODES = ("eager", "lazy", "batched")
 LAZY_RECONSTRUCTIONS = {
     "eager": "not_applicable",
     "lazy": "per_position_reference",
     "batched": "batched_chunked",
-}
-HEAD_ARCHITECTURES = {
-    "layerwise": "layerwise_pre_state_v1",
-    "early_global": "early_global_v1",
 }
 
 
@@ -228,9 +225,7 @@ def metadata(model, args, revision, device, dtype):
         "kv_mode": getattr(args, "kv_mode", "eager"),
         "lazy_reconstruction": LAZY_RECONSTRUCTIONS[getattr(args, "kv_mode", "eager")],
         **kv_execution_config(args, planner),
-        "input_features": ("first_attention_tap + current_pre_layer_hidden"
-                           if getattr(args, "routing", "layerwise") == "layerwise"
-                           else "first_attention_tap_only"),
+        "input_features": INPUT_FEATURES[getattr(args, "routing", "layerwise")],
         "method": "correctness reference: Python mask branching / no compile",
     }
 
@@ -377,7 +372,7 @@ def verify(model, prompt, revision, device, dtype, args):
     all_on, astats = run_fixed(
         model, prompt, tokens, all_masks, head_probe=True, tap=args.tap,
         routing=args.routing, kv_chunk_size=chunk_size)
-    expected_calls = len(tokens) * (nmid if args.routing == "layerwise" else 1)
+    expected_calls = len(tokens) * (nmid if args.routing in LAYERWISE_ROUTING_MODES else 1)
     full_delta = float((native - all_on).abs().max())
     all_on_pass = (full_delta <= reference_tol and astats["first_attention_calls"] == len(tokens)
                    and astats["head_probe_calls"] == expected_calls
@@ -599,7 +594,7 @@ def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
     return ids, controller
 
 
-def rollout(model, tokenizer, prompt, target, head, args, device):
+def rollout(model, tokenizer, prompt, target, head, args, device, task="legacy_exact"):
     # Each rollout executes frozen Qwen3 autoregressively with sampled LAYER
     # decisions, not a teacher-forced search for a fixed layer subset.
     input_ids = tokenizer.apply_chat_template(
@@ -608,10 +603,15 @@ def rollout(model, tokenizer, prompt, target, head, args, device):
     ids, controller = routed_generate(model, input_ids, head, args, device,
                                       eos_token_id=tokenizer.eos_token_id)
     generated = tokenizer.decode(ids, skip_special_tokens=True)
-    exact = float(normalize(generated) == normalize(target))
+    exact = float(task_exact(generated, target, task))
     # Partial similarity is an auxiliary TRAINING proxy, not task accuracy.
-    similarity = SequenceMatcher(None, normalize(generated), normalize(target)).ratio()
-    quality_proxy = 0.8 * exact + 0.2 * similarity
+    if task == "gsm8k":
+        # Strict exact answer is the primary quality signal. Formatting credit
+        # is a separate, bounded training proxy, not benchmark accuracy.
+        quality_proxy = 0.9 * exact + 0.1 * float(numeric_answer(generated) is not None)
+    else:
+        similarity = SequenceMatcher(None, normalize(generated), normalize(target)).ratio()
+        quality_proxy = 0.8 * exact + 0.2 * similarity
     mean_active = (sum(sum(int(v) for v in row) for row in controller.masks)
                    / max(1, len(controller.masks) * controller.n_middle))
     reward = quality_proxy - args.cost_weight * mean_active
@@ -708,13 +708,11 @@ def train(model, tokenizer, revision, device, dtype, args):
     if Path(args.checkpoint).exists():
         raise FileExistsError(f"Refusing to overwrite checkpoint {args.checkpoint}")
     data_bytes = Path(args.dataset).read_bytes()
-    examples = [json.loads(line) for line in data_bytes.decode('utf-8').splitlines()
-                if line.strip()]
-    if not examples:
-        raise ValueError("Empty training dataset")
-    for row in examples:
-        if "prompt" not in row or "answer" not in row:
-            raise ValueError("Each JSONL row must have prompt and answer")
+    examples = jsonl_bytes(data_bytes)
+    check_task_rows(examples)
+    examples, data_scope = dataset_scope(data_bytes, examples, operation="train",
+                                         limit=getattr(args, "limit_examples", None))
+    task = data_scope["task"]
     head = make_mask_head(model.config.hidden_size, len(model.model.layers),
                           routing=args.routing).to(
         device=device, dtype=torch.float32)
@@ -726,7 +724,7 @@ def train(model, tokenizer, revision, device, dtype, args):
     for epoch in range(args.epochs):
         for idx, item in enumerate(examples):
             group = [rollout(model, tokenizer, item["prompt"], item["answer"],
-                             head, args, device) for _ in range(args.rollouts)]
+                             head, args, device, task=task) for _ in range(args.rollouts)]
             group = [g for g in group if g is not None]
             if len(group) < 2:
                 records.append({"epoch": epoch, "sample": idx, "skipped": "insufficient routed rollouts"})
@@ -765,10 +763,13 @@ def train(model, tokenizer, revision, device, dtype, args):
                   "epochs", "rollouts", "max_new_tokens", "lr", "exploration",
                   "initial_on", "cost_weight", "allow_cost_only")},
               "trainable_parameters": sum(p.numel() for p in head.parameters()),
-              "dataset_sha256": hashlib.sha256(data_bytes).hexdigest(),
+              **data_scope,
               "initial_on_before_exploration": args.initial_on,
               "quality_gate_heuristic": not args.allow_cost_only,
-              "reward_definition": "0.8 * exact + 0.2 * string_similarity - cost_weight * active_middle_fraction",
+              "task": task,
+              "reward_definition": ("0.9 * numeric_exact + 0.1 * valid_final_format - cost_weight * active_middle_fraction"
+                                    if task == "gsm8k" else
+                                    "0.8 * exact + 0.2 * string_similarity - cost_weight * active_middle_fraction"),
               "cost_measure": "executed_middle_fraction_proxy_not_measured_GPU_cost",
               "no_speed_or_quality_claim": True}
     if not updates or not changed:
@@ -779,7 +780,7 @@ def train(model, tokenizer, revision, device, dtype, args):
         training="on-policy routing RLOO / supplied JSONL task data",
         seed=args.seed, epoch_count=args.epochs, updates=updates,
         training_options=result["training_options"],
-        dataset_sha256=result["dataset_sha256"]))
+        **data_scope, reward_definition=result["reward_definition"]))
     result["checkpoint"] = str(args.checkpoint)
     save_json(args.output, result)
 
@@ -834,7 +835,7 @@ def smoke_train(model, prompt, revision, device, dtype, args):
                               for k, v in model.state_dict().items())
                           and all(p.grad is None and not p.requires_grad
                                   for p in model.parameters()))
-    if args.routing == "layerwise":
+    if args.routing in LAYERWISE_ROUTING_MODES:
         per_head_changed = [any(not torch.equal(v, original_head[f"heads.{i}.{k}"])
                                 for k, v in layer.state_dict().items())
                             for i, layer in enumerate(head.heads)]
@@ -906,6 +907,8 @@ def make_parser():
     p.add_argument("--warmup", type=int, default=2)
     p.add_argument("--repeat", type=int, default=5)
     p.add_argument("--dataset", default=None)
+    p.add_argument("--limit-examples", type=positive_int, default=None,
+                   help="Diagnostic prefix; full and used data hashes are recorded")
     p.add_argument("--epochs", type=int, default=1)
     p.add_argument("--rollouts", type=int, default=4)
     p.add_argument("--max-new-tokens", type=int, default=16)

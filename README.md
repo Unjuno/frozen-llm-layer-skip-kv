@@ -81,3 +81,7 @@ python experiments/qwen3/bench_kv_planner.py --model synthetic \
 | 9 | [19 校正と比較測定](docs/19_CALIBRATED_PLANNER_RESULTS.md) | 数値検証、全体時間、モデル誤差と限界 |
 
 [文書ガイド](docs/README.md)／[設計判断ログ](docs/DECISIONS.md)／[先行研究台帳](docs/PRIOR_ART_AND_ATTRIBUTION.md)。06–10の旧構成に依存する補助分析は履歴資料として区別する。[MIT License](LICENSE)は本リポジトリ独自の成果物に適用し、第三者のモデル重み・データの権利は別に扱う。
+
+### CPU準備の再構築（2026-12-05）
+
+公開版を基点として、4入力条件の比較と固定GSM8K分割の識別・採点を再構築し、CPUで163テストを検査した。**GPU実験はまだ保留。** 旧ローカルコミットとは別物であり、未復元の実験工程を [再構築記録](docs/20_RECOVERY_PRE_GPU.md) に明記した。

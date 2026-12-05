@@ -1,0 +1,33 @@
+{
+  "license": "MIT",
+  "normalization": "Unicode NFKC, casefold, collapse whitespace",
+  "schema": "gsm8k_recovery_split_v1",
+  "sets": {
+    "dev": {
+      "count": 512,
+      "sha256": "eb9f78b6d9309474036f9dc2f5974875503f774dcbfae0c2344109ddb5e0f1d9"
+    },
+    "pilot": {
+      "count": 256,
+      "sha256": "591afdb86371cb0cd8447a0fbcc0600dba536b3ecbf23c93255b086552f3d8b1"
+    },
+    "test": {
+      "count": 1319,
+      "sha256": "e15a81e8901bbd887a32447e21129dfae5dde9e7e22e68a97b28c4458bba0c43"
+    },
+    "train": {
+      "count": 6705,
+      "sha256": "5c025b1f5282e572244fd64a032f4f257f949ff8400f360525d59a99138d1115"
+    }
+  },
+  "source": "https://github.com/openai/grade-school-math/tree/3101c7d5072418e28b9008a6636bde82a006892c",
+  "source_revision": "3101c7d5072418e28b9008a6636bde82a006892c",
+  "source_sha256": {
+    "LICENSE": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b",
+    "test.jsonl": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    "train.jsonl": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465"
+  },
+  "split_algorithm": "sort train by SHA256(salt + normalized_question_sha256), dev first 512, pilot next 256, train remainder; preserve official test order",
+  "split_salt": "frozen-skip-gsm8k-recovery-v1",
+  "test_model_evaluation": false
+}

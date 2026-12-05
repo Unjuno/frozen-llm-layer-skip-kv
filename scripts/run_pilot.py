@@ -45,7 +45,7 @@ def main():
     p.add_argument("--revision", default=DEFAULT_REVISION)
     p.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default=None)
     p.add_argument("--tap", choices=["pre_residual", "post_residual"], default="post_residual")
-    p.add_argument("--routing", choices=["layerwise", "early_global"], default="layerwise")
+    p.add_argument("--routing", choices=["layerwise", "layerwise_current_only", "layerwise_shared_only", "layerwise_constant", "early_global"], default="layerwise")
     p.add_argument("--kv-mode", choices=["eager", "lazy", "batched"], default="eager")
     p.add_argument("--kv-chunk-size", type=positive_int, default=128,
                    help="Maximum pending positions per batched projection, not retained backlog")
@@ -65,6 +65,8 @@ def main():
     p.add_argument("--threads", type=int, default=1)
     p.add_argument("--train-dataset", default="data/pilot/train_multistep.jsonl")
     p.add_argument("--dev-dataset", default="data/pilot/dev_multistep.jsonl")
+    p.add_argument("--train-limit", type=positive_int, default=None)
+    p.add_argument("--dev-limit", type=positive_int, default=None)
     p.add_argument("--epochs", type=int, default=1)
     p.add_argument("--rollouts", type=int, default=4)
     p.add_argument("--max-new-tokens", type=int, default=16)
@@ -122,7 +124,7 @@ def main():
                 "started_utc": stamp, "commands": [],
                 "training_options": {
                     key: getattr(args, key) for key in (
-                        "train_dataset", "dev_dataset", "epochs", "rollouts",
+                        "train_dataset", "dev_dataset", "train_limit", "dev_limit", "epochs", "rollouts",
                         "max_new_tokens", "initial_on", "exploration", "lr", "cost_weight")},
                 "source_file_sha256": {
                     str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -193,14 +195,16 @@ def main():
                         "--max-new-tokens", str(args.max_new_tokens),
                         "--initial-on", str(args.initial_on), "--exploration", str(args.exploration),
                         "--lr", str(args.lr), "--cost-weight", str(args.cost_weight),
-                        "--checkpoint", ckpt, "--output", str(out / "train.json")])
+                        "--checkpoint", ckpt, "--output", str(out / "train.json")]
+                     + (["--limit-examples", str(args.train_limit)] if args.train_limit else []))
                 step("dev", [sys.executable, "experiments/qwen3/evaluate.py"]
                      + model_args + ["--device", device, "--dtype", dtype,
                         "--seed", str(args.seed), "--checkpoint", ckpt,
                         "--dataset", args.dev_dataset, "--kv-mode", args.kv_mode,
                         "--kv-chunk-size", str(args.kv_chunk_size),
                         "--routing", args.routing, "--max-new-tokens", str(args.max_new_tokens),
-                        "--output", str(out / "dev.json")] + plan_options)
+                        "--output", str(out / "dev.json")] + plan_options
+                     + (["--limit-examples", str(args.dev_limit)] if args.dev_limit else []))
                 step("bench", cli + ["bench"] + model_args + common + plan_options
                      + ["--warmup", "2", "--repeat", "5", "--kv-mode", args.kv_mode,
                         "--output", str(out / "bench.json")])
