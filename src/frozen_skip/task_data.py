@@ -1,7 +1,8 @@
 """Strict, deterministic JSONL and GSM8K numeric-answer utilities.
 
-A GSM8K answer must end in an explicit #### numeric field. An unmarked
-number or arbitrary final number is deliberately not counted as correct.
+Reference rows must end in the upstream strict #### numeric field.
+Generated answers may also use a final explicit Markdown/TeX answer marker.
+An unmarked number or arbitrary final number is not counted as correct.
 """
 from __future__ import annotations
 
@@ -27,6 +28,55 @@ def numeric_answer(text: str) -> Decimal | None:
         result = Decimal(value.replace(",", ""))
     except InvalidOperation:
         return None
+    return result if result.is_finite() else None
+
+
+
+# Parse only a terminal explicit answer marker, never an arbitrary last number.
+# Remove common presentational wrappers without changing the numeric grammar.
+# In particular Qwen3 can emit "$$\n\\boxed{#### 135}\n$$" despite the prompt.
+def generated_numeric_answer(text: str) -> Decimal | None:
+    strict = numeric_answer(text)
+    if strict is not None:
+        return strict
+    tail = text.strip()
+    # A closing display-math delimiter can follow the final expression.
+    tail = re.sub(r"(?:\$\$|\\\]|\\\))\s*$", "", tail).rstrip()
+    # Require a standalone final answer line. An inline numeric example
+    # appearing at the end of an explanation is not accepted.
+    line = tail.split("\n")[-1].strip()
+    if line.startswith("$$"):
+        line = line[2:].strip()
+    if line.startswith(r"\[") or line.startswith(r"\("):
+        line = line[2:].strip()
+    if line.startswith("$") and line.endswith("$"):
+        line = line.strip("$").strip()
+    if line.startswith("**") and line.endswith("**"):
+        line = line[2:-2].strip()
+    marker = re.fullmatch(r"(?:####[ \t]*|final[ \t]+answer[ \t]*:[ \t]*)(.+)", line, flags=re.I)
+    if marker:
+        line = marker.group(1).strip()
+        if line.startswith("**") and line.endswith("**"):
+            line = line[2:-2].strip()
+        if line.startswith("$") and line.endswith("$"):
+            line = line[1:-1].strip()
+    box = re.fullmatch(r"\\boxed\{\s*(?:####[ \t]*)?([^{}]+)\s*\}", line)
+    if box:
+        line = box.group(1).strip()
+    elif not marker:
+        # A literal final #### marker may follow an equation on the same
+        # line. It remains an explicit marker, not a last-number heuristic.
+        inline = re.search(r"(?<!#)####[ \t]+(.+)\Z", line)
+        if inline is None or line.count("####") != 1:
+            return None
+        line = inline.group(1).strip()
+        if line.startswith("**") and line.endswith("**"):
+            line = line[2:-2].strip()
+        if line.startswith("$") and line.endswith("$"):
+            line = line[1:-1].strip()
+    if NUMBER.fullmatch(line) is None:
+        return None
+    result = Decimal(line.replace(",", ""))
     return result if result.is_finite() else None
 
 
@@ -67,7 +117,7 @@ def task_exact(generated: str, target: str, task="legacy_exact") -> bool:
         return normalize_exact(generated) == normalize_exact(target)
     if task != "gsm8k":
         raise ValueError("Unknown task")
-    ref, got = numeric_answer(target), numeric_answer(generated)
+    ref, got = numeric_answer(target), generated_numeric_answer(generated)
     if ref is None:
         raise ValueError("Malformed numeric reference")
     return got is not None and got == ref

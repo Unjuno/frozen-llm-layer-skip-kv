@@ -30,8 +30,9 @@ from frozen_skip.qwen3_reference import (
     ROUTING_MODES, LAYERWISE_ROUTING_MODES, HEAD_ARCHITECTURES, INPUT_FEATURES,
 )
 from frozen_skip.kv_planner import load_bound_planner
-from frozen_skip.task_data import jsonl_bytes, check_task_rows, task_exact, numeric_answer, dataset_scope
+from frozen_skip.task_data import jsonl_bytes, check_task_rows, task_exact, generated_numeric_answer, numeric_answer, dataset_scope
 from frozen_skip.training_state import ResumeState, source_signature
+from frozen_skip.score_gradient import capture_score, combine_scores
 
 
 KV_MODES = ("eager", "lazy", "batched")
@@ -616,7 +617,7 @@ def rollout(model, tokenizer, prompt, target, head, args, device, task="legacy_e
     if task == "gsm8k":
         # Strict exact answer is the primary quality signal. Formatting credit
         # is a separate, bounded training proxy, not benchmark accuracy.
-        quality_proxy = 0.9 * exact + 0.1 * float(numeric_answer(generated) is not None)
+        quality_proxy = 0.9 * exact + 0.1 * float(generated_numeric_answer(generated) is not None)
     else:
         similarity = SequenceMatcher(None, normalize(generated), normalize(target)).ratio()
         quality_proxy = 0.8 * exact + 0.2 * similarity
@@ -628,7 +629,16 @@ def rollout(model, tokenizer, prompt, target, head, args, device, task="legacy_e
     return {"reward": float(reward), "quality_proxy": quality_proxy,
             "exact": exact, "mean_active": mean_active,
             "logp": torch.stack(controller.log_probs).sum(),
-            "generated": generated, "mask": controller.masks}
+            "generated": generated, "mask": controller.masks,
+            "decode_steps": len(controller.masks),
+            "generated_tokens": len(ids),
+            "executed_middle": sum(sum(row) for row in controller.masks),
+            "possible_middle": len(controller.masks) * controller.n_middle,
+            "kv_stats": {k: controller.stats_dict().get(k, 0) for k in (
+                "peak_pending_hidden_bytes", "pending_positions_at_end",
+                "lazy_reconstructed_positions", "lazy_materialization_calls",
+                "lazy_batched_projection_calls", "largest_projection_batch",
+                "shared_pending_reuses")}}
 
 
 def rloo_loss(group):
@@ -753,9 +763,14 @@ def train(model, tokenizer, revision, device, dtype, args):
         raise ValueError("--stop-after-groups requires --resume-state")
     start_group = len(records)
     def group_record(epoch, idx, item):
-        group = [rollout(model, tokenizer, item["prompt"], item["answer"],
-                         head, args, device, task=task) for _ in range(args.rollouts)]
-        available = [g for g in group if g is not None]
+        parameters = tuple(head.parameters())
+        available, scores = [], []
+        for _ in range(args.rollouts):
+            trajectory = rollout(model, tokenizer, item["prompt"], item["answer"],
+                                 head, args, device, task=task)
+            if trajectory is not None:
+                scores.append(capture_score(trajectory, parameters))
+                available.append(trajectory)
         row = {"epoch": epoch, "sample": idx, "routed_rollouts": len(available),
                "requested_rollouts": args.rollouts}
         # Preserve every trajectory in the denominator: if any trajectory has
@@ -779,9 +794,8 @@ def train(model, tokenizer, revision, device, dtype, args):
         if max(qvals) - min(qvals) < 1e-6 and not any(g["exact"] for g in available) and not args.allow_cost_only:
             row["skipped"] = "no task-quality discrimination"
             return row
-        loss = rloo_loss(available)
         optim.zero_grad(set_to_none=True)
-        loss.backward()
+        loss = combine_scores([g["reward"] for g in available], scores, parameters)
         grad_norm = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0).detach().cpu())
         if not math.isfinite(grad_norm):
             raise RuntimeError("Non-finite policy gradient")
@@ -824,6 +838,7 @@ def train(model, tokenizer, revision, device, dtype, args):
                                     if task == "gsm8k" else
                                     "0.8 * exact + 0.2 * string_similarity - cost_weight * active_middle_fraction"),
               "cost_measure": "executed_middle_fraction_proxy_not_measured_GPU_cost",
+              "gradient_method": "trajectory_score_gradients_rloo_v1",
               "no_speed_or_quality_claim": True}
     if not updates or not changed:
         save_json(args.output, result)

@@ -18,7 +18,7 @@ import time
 import torch
 from transformers import DynamicCache
 
-from frozen_skip.task_data import GSM8K_SPLITS, jsonl_bytes, check_task_rows, dataset_scope, task_exact, numeric_answer
+from frozen_skip.task_data import GSM8K_SPLITS, jsonl_bytes, check_task_rows, dataset_scope, task_exact, generated_numeric_answer, numeric_answer
 from frozen_skip.training_state import source_signature, digest
 from frozen_skip.qwen3_reference import LAYERWISE_ROUTING_MODES, Qwen3ReferenceRouter
 from experiments.qwen3.run import (
@@ -84,6 +84,33 @@ def score(rows):
             "zero_decode_examples": sum(x["decode_steps"] == 0 for x in rows),
             "capped_examples": sum(x["capped"] for x in rows)}
 
+
+
+def candidate_names(routing, nmid, target):
+    if routing == "layerwise_constant":
+        # Constant inputs cannot produce a token-dependent decision. Rank
+        # the learned per-layer biases and evaluate exact fixed cardinalities
+        # instead of letting a coarse scalar threshold make this control
+        # spuriously infeasible. Ties are resolved by layer index.
+        mid = round(nmid * target)
+        return [f"topk_{k}" for k in sorted({max(1,min(nmid-1,mid+j)) for j in (-1,0,1)})]
+    return [str(t) for t in THRESHOLDS]
+
+
+def candidate_head(checkpoint, model, args, revision, device, name):
+    if name not in candidate_names(args.routing,len(model.model.layers)-2,args.target_active):
+        raise ValueError("Unknown registered routing candidate")
+    if args.routing != "layerwise_constant":
+        return shifted_head(checkpoint,model,args,revision,device,float(name))
+    head=load_head_checkpoint(checkpoint,model,args.model,revision,args.tap,args.routing,device)
+    k=int(name.split("_")[1])
+    with torch.no_grad():
+        biases=[float(layer.bias.item()) for layer in head.heads]
+        if not all(math.isfinite(b) for b in biases): raise ValueError("Non-finite constant bias")
+        keep=set(sorted(range(len(biases)),key=lambda i:(-biases[i],i))[:k])
+        for i,layer in enumerate(head.heads): layer.bias.fill_(1.0 if i in keep else -1.0)
+    head.eval()
+    return head
 
 def choose(dev, *, target, band, match_active=None):
     """Select strongest accuracy inside a prespecified common proxy band."""
@@ -155,7 +182,8 @@ def generate_row(model, tokenizer, row, args, device, planner, *, head=None, mas
     if masks is not None and len(masks)!=steps:
         raise RuntimeError("Missing router decision")
     return {"id":row["id"], "exact":int(task_exact(text,row["answer"],"gsm8k")),
-            "valid_format":int(numeric_answer(text) is not None), "generated":text,
+            "valid_format":int(generated_numeric_answer(text) is not None),
+            "strict_hash_format":int(numeric_answer(text) is not None), "generated":text,
             "token_ids":ids, "mask_trace":masks, "decode_steps":steps,
             "executed_middle":actual,"possible_middle":steps*nmid,
             "capped":int(len(ids)==args.max_new_tokens and token not in eos),
@@ -217,10 +245,10 @@ def select(model,tokenizer,args,revision,device,planner,ckpt):
     if native_stats["accuracy"]<args.native_min_accuracy or native_stats["format_rate"]<args.native_min_format:
         reason="native quality/format gate failed"
     learned_stats={}; fixed_stats={}
+    candidates=candidate_names(args.routing,len(model.model.layers)-2,args.target_active)
     if reason is None:
-        for t in THRESHOLDS:
-            h=shifted_head(ckpt,model,args,revision,device,t)
-            name=str(t)
+        for name in candidates:
+            h=candidate_head(ckpt,model,args,revision,device,name)
             results["learned_"+name]=[generate_row(model,tokenizer,r,args,device,planner,head=h) for r in rows]
             learned_stats[name]=score(results["learned_"+name])
         for name,mask in fixed.items():
@@ -236,9 +264,9 @@ def select(model,tokenizer,args,revision,device,planner,ckpt):
             "checkpoint":str(Path(args.checkpoint).resolve()),"checkpoint_sha256":digest(args.checkpoint),
             "train_seed":ckpt["seed"],"train_size":ckpt["used_examples"],
             "target_active":args.target_active,"band":args.band,"native_min_accuracy":args.native_min_accuracy,
-            "native_min_format":args.native_min_format,"threshold_grid":list(THRESHOLDS),"fixed_candidates":fixed,
+            "native_min_format":args.native_min_format,"learned_candidates":candidates,"fixed_candidates":fixed,
             "native":native_stats,"learned":learned_stats,"fixed":fixed_stats,
-            "selection":{"threshold":float(l) if l is not None else None,"fixed_name":f,
+            "selection":{"candidate":l,"fixed_name":f,
                          "fixed_mask":fixed[f] if f is not None else None},
             "raw":results}
 
@@ -252,32 +280,57 @@ def validate_selection(sel,args,ckpt):
         raise ValueError("Selection training scope mismatch")
     if sel["scope"]["dataset_split"]!="dev":
         raise ValueError("Selection must be DEV only")
-    threshold=sel["selection"]["threshold"]
+    candidate=sel["selection"]["candidate"]
     f=sel["selection"]["fixed_name"]
-    if threshold not in THRESHOLDS or f not in sel["fixed_candidates"] or sel["selection"]["fixed_mask"]!=sel["fixed_candidates"][f]:
+    expected=candidate_names(args.routing,ckpt["num_layers"]-2,sel["target_active"])
+    if (sel.get("learned_candidates")!=expected or candidate not in expected or
+        f not in sel["fixed_candidates"] or sel["selection"]["fixed_mask"]!=sel["fixed_candidates"][f]):
         raise ValueError("Invalid frozen candidate")
 
 
-def fixed_timing(model,tokenizer,rows,args,device,planner,head,mask):
-    all_rows=[]
+def fixed_timing(model,tokenizer,rows,args,device,planner,head,mask,native_rows=None):
+    all_rows=[]; skipped=[]
+    native_map={r["id"]:r for r in native_rows} if native_rows is not None else None
+    nmid=len(model.model.layers)-2
     for r in rows[:args.timing_prompts]:
-        p=encode(tokenizer,r["prompt"],device); tokens=replay_tokens(model,p,args.timing_steps)
+        p=encode(tokenizer,r["prompt"],device)
+        if native_map is not None:
+            # Fixed-length replay is taken from the full-model continuation,
+            # not from the compared method or artificially incremented IDs.
+            tokens=native_map[r["id"]]["token_ids"][:args.timing_steps]
+            if native_map[r["id"]]["decode_steps"]<args.timing_steps:
+                skipped.append(r["id"]); continue
+        else:
+            tokens=replay_tokens(model,p,args.timing_steps)
         def trial(mode):
+            if device.type=="cuda":
+                sync(device); torch.cuda.reset_peak_memory_stats(device)
             _,s=run_fixed(model,p,tokens,mode=args.kv_mode,tap=args.tap,measure=True,
                 routing=args.routing,head=head if mode=="learned" else None,
                 masks=[mask]*len(tokens) if mode=="fixed" else None,
                 kv_chunk_size=args.kv_chunk_size,kv_planner=planner)
-            return s["decode_wall_seconds"]
+            peak=({"allocated_bytes":torch.cuda.max_memory_allocated(device),
+                   "reserved_bytes":torch.cuda.max_memory_reserved(device)} if device.type=="cuda" else None)
+            active=(s.get("executed_middle",0)/(len(tokens)*nmid) if mode!="native" else 1.0)
+            return s["decode_wall_seconds"],active,peak, {k:s.get(k,0) for k in (
+                 "lazy_reconstructed_positions","lazy_materialization_calls","largest_projection_batch",
+                 "peak_pending_hidden_bytes","pending_positions_at_end")}
         for mode in ("native","learned","fixed"): trial(mode)
         for rep in range(args.timing_repeats):
             order=["native","learned","fixed"]
             random.Random(EVAL_SEED+rep+len(all_rows)).shuffle(order)
-            values={mode:trial(mode) for mode in order}
-            all_rows.append({"id":r["id"],"rep":rep,"order":order,"seconds":values})
+            measured={mode:trial(mode) for mode in order}
+            all_rows.append({"id":r["id"],"rep":rep,"order":order,
+                             "seconds":{m:v[0] for m,v in measured.items()},
+                             "active_fraction":{m:v[1] for m,v in measured.items()},
+                             "peak_cuda_memory":{m:v[2] for m,v in measured.items()},
+                             "kv_stats":{m:v[3] for m,v in measured.items()}})
     return {"fixed_decode_steps":args.timing_steps,"warmup_per_mode":1,"rows":all_rows,
+            "requested_prompts":args.timing_prompts,"skipped_short_native_ids":skipped,
             "median_paired_learned_over_native":statistics.median(x["seconds"]["learned"]/x["seconds"]["native"] for x in all_rows) if all_rows else None,
             "median_paired_learned_over_fixed":statistics.median(x["seconds"]["learned"]/x["seconds"]["fixed"] for x in all_rows) if all_rows else None,
-            "scope":"same synthetic replay token sequence, prefill excluded; not natural generation throughput"}
+            "scope":("same native continuation prefix, fixed-length replay; prefill excluded; not free-generation throughput"
+                     if native_map is not None else "synthetic token replay structural diagnostic only")}
 
 
 def locked_test_scope(args, sel):
@@ -318,7 +371,7 @@ def evaluate(model,tokenizer,args,revision,device,planner,ckpt,sel):
     validate_selection(sel,args,ckpt)
     is_test=args.action=="test"
     rows,scope=locked_test_scope(args,sel) if is_test else read_split(args.dataset,"pilot",args.limit_examples)
-    h=shifted_head(ckpt,model,args,revision,device,sel["selection"]["threshold"])
+    h=candidate_head(ckpt,model,args,revision,device,sel["selection"]["candidate"])
     mask=sel["selection"]["fixed_mask"]
     modes={name:[] for name in ("native","learned","fixed")}
     for row in rows:
@@ -336,7 +389,7 @@ def evaluate(model,tokenizer,args,revision,device,planner,ckpt,sel):
             "summary":summary,"matched_active_proxy":matched,
             "learned_vs_native":paired_accuracy(modes["learned"],modes["native"]),
             "learned_vs_fixed":paired_accuracy(modes["learned"],modes["fixed"]),
-            "timing":fixed_timing(model,tokenizer,rows,args,device,planner,h,mask),"raw":modes}
+            "timing":fixed_timing(model,tokenizer,rows,args,device,planner,h,mask,native_rows=modes["native"]),"raw":modes}
 
 
 def parser():

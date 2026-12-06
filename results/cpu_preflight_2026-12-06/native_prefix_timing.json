@@ -1,0 +1,81 @@
+{
+  "status": "CPU_NATIVE_PREFIX_TIMING_WIRING_ONLY",
+  "source": {
+    "experiments/qwen3/run.py": "9e8ae49cf8b9ee31bacd8ff57163c9465390ef608f834b3647a3f6c0489dd098",
+    "src/frozen_skip/__init__.py": "69194c1840b5775613c51f48b78200e840c721cfa0983b3b302e730becb6240d",
+    "src/frozen_skip/kv_planner.py": "9df2784a5a79657940eacdbd8c70d1e8d6b0bd32061438cd7de53a48989a0f5e",
+    "src/frozen_skip/qwen3_reference.py": "c11dbaecf33b84e697b23bca49823e95765140670c605ceb37c38b2b1ab7ad9b",
+    "src/frozen_skip/score_gradient.py": "5f2dfac62b6cd8bf7d1c35179ebc2ba4d1d4224e6e6786117bb041713f9092c7",
+    "src/frozen_skip/task_data.py": "b99724aa41176eae18751aa6471816fc31dde4a8094e2af3beae67885bbc2788",
+    "src/frozen_skip/training_state.py": "3c45de50f0281bf976ea40ec5a826b81385a2d20effcf02cf104cdd57c3fb1f9",
+    "experiments/qwen3/study.py": "753e63edfb608f73dc479988dd69b24cb6dfabfaa1037cacba22bc30a91ce606"
+  },
+  "checkpoint_sha256": "f4a9df28539966286628566bda3218c40e03e7d172dac0ffc46a434a94606b8f",
+  "scope": {
+    "task": "gsm8k",
+    "dataset_split": "dev",
+    "dataset_sha256": "eb9f78b6d9309474036f9dc2f5974875503f774dcbfae0c2344109ddb5e0f1d9",
+    "dataset_total_examples": 512,
+    "used_examples": 1,
+    "used_examples_sha256": "ae65952d9846bcd2556589e723cae9ed91ddf0afbc1c3ef9b6f749bf1dfe6dd2",
+    "limit_examples": 1
+  },
+  "timing": {
+    "fixed_decode_steps": 8,
+    "warmup_per_mode": 1,
+    "rows": [
+      {
+        "id": "7d11d0dd267c0f1715699e2d29b5673ecfe2bb8894a48c67e06c4f457280a589",
+        "rep": 0,
+        "order": [
+          "native",
+          "fixed",
+          "learned"
+        ],
+        "seconds": {
+          "native": 0.5547232649987563,
+          "fixed": 0.5227821299922653,
+          "learned": 0.44065279699862003
+        },
+        "active_fraction": {
+          "native": 1.0,
+          "fixed": 0.8076923076923077,
+          "learned": 0.49038461538461536
+        },
+        "peak_cuda_memory": {
+          "native": null,
+          "fixed": null,
+          "learned": null
+        },
+        "kv_stats": {
+          "native": {
+            "lazy_reconstructed_positions": 0,
+            "lazy_materialization_calls": 0,
+            "largest_projection_batch": 0,
+            "peak_pending_hidden_bytes": 0,
+            "pending_positions_at_end": 0
+          },
+          "fixed": {
+            "lazy_reconstructed_positions": 0,
+            "lazy_materialization_calls": 0,
+            "largest_projection_batch": 0,
+            "peak_pending_hidden_bytes": 81920,
+            "pending_positions_at_end": 40
+          },
+          "learned": {
+            "lazy_reconstructed_positions": 6,
+            "lazy_materialization_calls": 6,
+            "largest_projection_batch": 1,
+            "peak_pending_hidden_bytes": 110592,
+            "pending_positions_at_end": 100
+          }
+        }
+      }
+    ],
+    "requested_prompts": 1,
+    "skipped_short_native_ids": [],
+    "median_paired_learned_over_native": 0.7943650912128374,
+    "median_paired_learned_over_fixed": 0.8428995019495782,
+    "scope": "same native continuation prefix, fixed-length replay; prefill excluded; not free-generation throughput"
+  }
+}

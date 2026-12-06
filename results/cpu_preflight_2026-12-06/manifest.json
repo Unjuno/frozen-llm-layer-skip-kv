@@ -1,0 +1,76 @@
+{
+  "status": "CPU_LAUNCH_PREFLIGHT_PASS_WITH_RESEARCH_HOLD",
+  "base_commit": "35ccf0865ea28d0b1ee8471489b9e05b4326d54c",
+  "gpu_used": false,
+  "official_test_model_evaluation": false,
+  "lean_recheck_performed": false,
+  "lean_required_for_default_study": false,
+  "planner_used": false,
+  "pytest_pass": 196,
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "cpu": "AMD EPYC 9254",
+    "cpu_threads_unit_tests": 1,
+    "cpu_threads_real_runs": 4,
+    "dtype_real_runs": "bfloat16",
+    "batch": 1,
+    "clock_fixed": false
+  },
+  "verify6": "PASS, all fixed cases and learned random policy logits zero difference; earlier within this revision before scorer/gradient edits; inference executor unchanged",
+  "long_stress": {
+    "status": "STRESS_PASS",
+    "prompt_tokens": 250,
+    "decode_positions": 511,
+    "pending_per_middle_layer": 510,
+    "reconstructed_positions": 13260,
+    "sampled_logit_max_abs": 0.0,
+    "final_cache_max_abs": 0.0,
+    "scope": "forced all-off then re-entry; sampled logits and final KV; not all routes or GPU memory"
+  },
+  "native_three": {
+    "examples": 3,
+    "max_new_tokens": 512,
+    "rescored_exact": 2,
+    "recognized_final_format": 3,
+    "scope": "same debugging DEV outputs; parser correction; not independent or full native gate"
+  },
+  "training": {
+    "examples": 1,
+    "rollouts": 2,
+    "generated_tokens": [
+      512,
+      103
+    ],
+    "updates": 1,
+    "correct_rollouts": 0,
+    "scope": "format reward differs; structural update only; non-campaign initial_on .95/exploration .01/rollouts 2"
+  },
+  "reloaded_evaluation": "one DEV example; native correct; learned and fixed incorrect and capped; not budget-matched; negative diagnostic retained",
+  "final_timing": "one native prefix, 8 Decode positions, one paired trial; wiring only",
+  "launch_checks": "12 slots, read-only status, preflight dry-run and CUDA execution rejected without explicit --allow-gpu",
+  "remaining": "target GPU verification, long-horizon memory measurement, full native DEV gate and scientific campaign; no claimed quality or speed gain",
+  "source_file_sha256": {
+    "experiments/qwen3/run.py": "9e8ae49cf8b9ee31bacd8ff57163c9465390ef608f834b3647a3f6c0489dd098",
+    "src/frozen_skip/__init__.py": "69194c1840b5775613c51f48b78200e840c721cfa0983b3b302e730becb6240d",
+    "src/frozen_skip/kv_planner.py": "9df2784a5a79657940eacdbd8c70d1e8d6b0bd32061438cd7de53a48989a0f5e",
+    "src/frozen_skip/qwen3_reference.py": "c11dbaecf33b84e697b23bca49823e95765140670c605ceb37c38b2b1ab7ad9b",
+    "src/frozen_skip/score_gradient.py": "5f2dfac62b6cd8bf7d1c35179ebc2ba4d1d4224e6e6786117bb041713f9092c7",
+    "src/frozen_skip/task_data.py": "b99724aa41176eae18751aa6471816fc31dde4a8094e2af3beae67885bbc2788",
+    "src/frozen_skip/training_state.py": "3c45de50f0281bf976ea40ec5a826b81385a2d20effcf02cf104cdd57c3fb1f9",
+    "experiments/qwen3/study.py": "753e63edfb608f73dc479988dd69b24cb6dfabfaa1037cacba22bc30a91ce606",
+    "experiments/qwen3/preflight.py": "8acc38d3112c0dfa4bde40f968f1c2ce4f1f4b803237f0b765b67e5a9fad0b34",
+    "scripts/study_plan.py": "b07b2c24abfd511da74edeb33878d89267b83d0556214fa0690496989cadcf0a"
+  },
+  "artifact_sha256": {
+    "native512_three_rescored.json": "20c9bdca4fbade3560a1dd69987d8fad2a174464ca8d1e977992e535b3da114b",
+    "native_prefix_timing.json": "b3943f482fee78696a227ab2304cd5493f21987fa7dada4c91f300c0e34fd08a",
+    "plan_example.json": "a576271a12a03859f4aa309d721a5d6f997135762a9b125879b2758e5e2c6042",
+    "pytest.log": "cfe9d36c76522db5d1a398654a068b855a7b6e91f359be8120cc93f93425ca1e",
+    "real_head_diagnostic_summary.json": "08a7db6e777d3988ccb3be489ac9438dd53eeea2f20accfdcdc8cfbfaf8331d5",
+    "real_train_1.json": "5e0298a9916af18cd97ac238d9c0a5b0490461b5e563dd9e61cb048ad3eaf748",
+    "stress511.json": "3b59fadcd7649b5c81d231eb690bed0848ff482e7688538c2f7e12797930c942",
+    "verify6.json": "62871a8c335b239f82b790fbfa8c8fe14bcd9bf5a5500ea92d414ee14e281257"
+  }
+}

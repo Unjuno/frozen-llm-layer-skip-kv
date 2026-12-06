@@ -18,15 +18,17 @@ import statistics
 from frozen_skip.task_data import GSM8K_SPLITS, jsonl_bytes
 from frozen_skip.training_state import digest
 from frozen_skip.qwen3_reference import LAYERWISE_ROUTING_MODES
-from experiments.qwen3.study import MODEL, REVISION, PRIMARY_SEEDS, EVAL_SEED, study_source, save_new, score, choose, fixed_candidates, THRESHOLDS
+from experiments.qwen3.study import MODEL, REVISION, PRIMARY_SEEDS, EVAL_SEED, study_source, save_new, score, choose, fixed_candidates, candidate_names
+
+from experiments.qwen3.preflight import preflight_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = (256, 1024, 4096, 6705)
-STAGES = ("verify", "native", "train", "select", "pilot", "analyze", "freeze-test", "test", "analyze-test")
+STAGES = ("status", "verify", "preflight", "native", "train", "select", "pilot", "analyze", "freeze-test", "test", "analyze-test")
 
 
 def sources():
-    return {**study_source(), "scripts/study_plan.py":digest(__file__)}
+    return {**preflight_source(), "scripts/study_plan.py":digest(__file__)}
 
 
 def validate_data(directory):
@@ -108,6 +110,10 @@ def command(p,stage,slot=None,confirm_test=None):
                  "--native-min-accuracy",str(sel["native_min_accuracy"]),"--native-min-format",str(sel["native_min_format"])]
     if stage=="verify":
         return run+["verify"]+shared+["--decode-steps","6","--output",str(root/"verify.json")]
+    if stage=="preflight":
+        return [sys.executable,"-m","experiments.qwen3.preflight"]+shared+[
+            "--decode-steps",str(max(2,c["max_new_tokens"]-1)),"--dataset",p["data"]["dev"]["path"],
+            "--output",str(root/"preflight.json")]
     if stage=="native":
         return study+["native"]+shared+quality+select_opts+["--dataset",p["data"]["dev"]["path"],
                   "--limit-examples",str(c["dev_limit"]),"--output",str(root/"native.json")]
@@ -149,6 +155,28 @@ def verify_gate(p):
     receipt=json.loads((root/"verify_receipt.json").read_text())
     if receipt!={"report_sha256":digest(root/"verify.json"),"source":p["source"]}:
         raise ValueError("Verification receipt mismatch")
+
+
+def preflight_gate(p):
+    c=p["config"];root=Path(c["run"])
+    r=read_report(root/"preflight.json","STRESS_PASS")
+    e=r["environment"]
+    expected={"model_id":p["model"],"model_revision":p["revision"],"device":c["device"],
+              "dtype":"torch."+c["dtype"],"routing":"layerwise","tap":"post_residual",
+              "kv_mode":"batched","kv_chunk_size":c["chunk"]}
+    if (r["source"]!=preflight_source() or any(e.get(k)!=v for k,v in expected.items()) or
+        r["decode_positions"]!=max(2,c["max_new_tokens"]-1) or
+        r["scope_data"]["dataset_sha256"]!=p["data"]["dev"]["sha256"]):
+        raise ValueError("Stress report identity mismatch")
+    if not all(r[k] for k in ("cache_lengths_pass","pending_pass","chunk_pass","masks_match")):
+        raise ValueError("Stress invariants failed")
+    tol=5e-2 if c["dtype"] in ("bfloat16","float16") else 2e-4
+    if r["absolute_tolerance"]!=tol or any(r[k] is None or not 0<=r[k]<=tol for k in ("max_abs_sampled_logits","max_abs_final_cache")):
+        raise ValueError("Stress numerical gate failed")
+    if c["device"]=="cuda" and any(not r["runs"][m]["peak_cuda_memory"] for m in ("eager","batched")):
+        raise ValueError("GPU memory measurement missing")
+    if json.loads((root/"preflight_receipt.json").read_text())!={"report_sha256":digest(root/"preflight.json"),"source":p["source"]}:
+        raise ValueError("Stress receipt mismatch")
 
 
 def scope_ok(report,role,p,limit):
@@ -210,9 +238,10 @@ def selection_gate(p,slot):
     if any(r.get(k)!=v for k,v in p["selection"].items()):
         raise ValueError("Selection protocol changed")
     fixed=fixed_candidates(26,r["target_active"])
-    if r.get("fixed_candidates")!=fixed or r.get("threshold_grid")!=list(THRESHOLDS):
+    candidates=candidate_names(slot["routing"],26,r["target_active"])
+    if r.get("fixed_candidates")!=fixed or r.get("learned_candidates")!=candidates:
         raise ValueError("Selection candidate set changed")
-    learned={str(t):r["raw"]["learned_"+str(t)] for t in THRESHOLDS}
+    learned={name:r["raw"]["learned_"+name] for name in candidates}
     fixed_rows={name:r["raw"]["fixed_"+name] for name in fixed}
     ids=expected_ids(p,"dev",p["config"]["dev_limit"])
     for rows in [r["raw"]["native"],*learned.values(),*fixed_rows.values()]:
@@ -223,7 +252,7 @@ def selection_gate(p,slot):
         raise ValueError("Selection summary mismatch")
     l=choose(ls,target=r["target_active"],band=r["band"])
     f_name=choose(fs,target=r["target_active"],band=r["band"],match_active=ls[l]["active_fraction"] if l else None)
-    if l is None or f_name is None or r["selection"]!={"threshold":float(l),"fixed_name":f_name,"fixed_mask":fixed[f_name]}:
+    if l is None or f_name is None or r["selection"]!={"candidate":l,"fixed_name":f_name,"fixed_mask":fixed[f_name]}:
         raise ValueError("DEV winner mismatch")
     return r
 
@@ -333,8 +362,55 @@ def test_gate(p,confirm_test):
     return lock
 
 
+
+def campaign_status(p):
+    """Read saved reports / atomic training checkpoints on CPU; never run a model."""
+    import torch
+    from collections import Counter
+    root=Path(p["config"]["run"])
+    gates={}
+    for name in ("verify","preflight","native"):
+        path=root/(name+".json")
+        gates[name]=json.loads(path.read_text()).get("status") if path.is_file() else "NOT_STARTED"
+    slots=[]
+    for slot in p["slots"]:
+        f=paths(p,slot)
+        row={"slot":slot["id"],"training":"NOT_STARTED","completed_groups":0,
+             "total_groups":p["config"]["train_size"]*p["training"]["epochs"],
+             "updates":0,"selection":"NOT_STARTED","pilot":"NOT_STARTED","test":"NOT_STARTED"}
+        if f["train"].is_file():
+            r=json.loads(f["train"].read_text())
+            row.update(training=r["status"],completed_groups=r.get("completed_groups",0),
+                       updates=r.get("updates",0))
+            records=r.get("records",[])
+        elif f["resume"].is_file():
+            r=torch.load(f["resume"],map_location="cpu",weights_only=True)
+            ident=r.get("identity",{})
+            if (r.get("schema")!="rloo_group_resume_v1" or ident.get("seed")!=slot["seed"] or
+                ident.get("data",{}).get("used_examples")!=p["config"]["train_size"] or
+                ident.get("source")!={k:v for k,v in p["source"].items() if k.startswith("src/") or k=="experiments/qwen3/run.py"}):
+                raise ValueError("Resume status identity mismatch")
+            row.update(training="CHECKPOINTED",completed_groups=r["next_group"],updates=r["updates"])
+            records=r["records"]
+        else: records=[]
+        row["skipped_groups"]=dict(Counter(x["skipped"] for x in records if "skipped" in x))
+        rollouts=[x for record in records for x in record.get("rollouts",[])]
+        if rollouts:
+            row["observed_rollouts"]=len(rollouts)
+            row["exact_rate"]=statistics.mean(x["exact"] for x in rollouts)
+            row["mean_quality_proxy"]=statistics.mean(x["quality_proxy"] for x in rollouts)
+            row["generated_tokens"]=sum(x.get("generated_tokens",0) for x in rollouts)
+            row["mean_active_per_trajectory"]=statistics.mean(x["mean_active"] for x in rollouts)
+        for key,role in (("selection","select"),("pilot","pilot"),("test","test")):
+            if f[role].is_file(): row[key]=json.loads(f[role].read_text()).get("status")
+        slots.append(row)
+    return {"status":"OBSERVATION_ONLY","gates":gates,"slots":slots,
+            "scope":"saved group boundaries only; no GPU or model execution"}
+
 def execute(p,stage,slot_id,allow_gpu,dry_run=False,confirm_test=None):
     c=p["config"]; root=Path(c["run"])
+    if stage=="status":
+        print(json.dumps(campaign_status(p),indent=2)); return
     if stage in ("analyze","freeze-test","analyze-test"):
         if dry_run: print("Validate all 12 completed slots; no model execution"); return
         if stage=="analyze": save_new(root/"analysis.json",analyze(p))
@@ -345,7 +421,7 @@ def execute(p,stage,slot_id,allow_gpu,dry_run=False,confirm_test=None):
         return
     if c["device"]=="cuda" and not allow_gpu and not dry_run:
         raise ValueError("Explicit --allow-gpu required for CUDA execution")
-    if stage not in ("verify","native"):
+    if stage not in ("verify","preflight","native"):
         slots=[s for s in p["slots"] if s["id"]==slot_id]
         if len(slots)!=1: raise ValueError("Explicit registered --slot required")
         slot=slots[0]
@@ -353,7 +429,8 @@ def execute(p,stage,slot_id,allow_gpu,dry_run=False,confirm_test=None):
     cmd=command(p,stage,slot,confirm_test)
     if dry_run: print(json.dumps(cmd)); return
     if stage!="verify": verify_gate(p)
-    if stage not in ("verify","native"): native_gate(p)
+    if stage not in ("verify","preflight"): preflight_gate(p)
+    if stage not in ("verify","preflight","native"): native_gate(p)
     if stage in ("select","pilot","test"): training_gate(p,slot)
     if stage in ("pilot","test"): selection_gate(p,slot)
     if stage=="test": test_gate(p,confirm_test)
@@ -367,6 +444,10 @@ def execute(p,stage,slot_id,allow_gpu,dry_run=False,confirm_test=None):
         read_report(out,"PASS")
         save_new(root/"verify_receipt.json",{"report_sha256":digest(out),"source":p["source"]})
         verify_gate(p)
+    elif stage=="preflight":
+        read_report(out,"STRESS_PASS")
+        save_new(root/"preflight_receipt.json",{"report_sha256":digest(out),"source":p["source"]})
+        preflight_gate(p)
     elif stage=="native": native_gate(p)
     elif stage=="train": training_gate(p,slot)
     elif stage=="select": selection_gate(p,slot)

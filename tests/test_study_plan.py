@@ -93,3 +93,76 @@ def test_test_lock_blocks_before_dataset_read(tmp_path):
     a.test_lock=str(lock);a.confirm_test=study.digest(lock)
     with pytest.raises(ValueError,match="slots"):
         study.locked_test_scope(a,{})
+
+
+def test_constant_ranked_candidates_exact_cardinality():
+    torch.set_num_threads(1)
+    a=make_parser().parse_args(["verify","--model","synthetic","--device","cpu","--dtype","float32",
+                               "--routing","layerwise_constant"])
+    m,_,_,rev,dev,dtype=load_model(a)
+    a.target_active=.8
+    h=make_mask_head(m.config.hidden_size,len(m.model.layers),routing="layerwise_constant")
+    initialize_mask_head(h,.85)
+    from experiments.qwen3.run import head_checkpoint
+    c=head_checkpoint(h,m,a,rev)
+    assert study.candidate_names(a.routing,26,.8)==["topk_20","topk_21","topk_22"]
+    z=study.candidate_head(c,m,a,rev,dev,"topk_1")
+    # Equal bias ties are broken in favor of earlier layers.
+    assert [x.bias.item()>0 for x in z.heads]==[True,False]
+
+
+def test_timing_native_prefix_and_short_skip():
+    torch.set_num_threads(1)
+    a=make_parser().parse_args(["verify","--model","synthetic","--device","cpu","--dtype","float32"])
+    m,_,_,rev,dev,dtype=load_model(a)
+    a.timing_prompts=2; a.timing_steps=2; a.timing_repeats=1
+    h=make_mask_head(m.config.hidden_size,len(m.model.layers))
+    initialize_mask_head(h,.75)
+    rows=[{"id":"a","prompt":"p"},{"id":"b","prompt":"q"}]
+    native=[{"id":"a","decode_steps":2,"token_ids":[2,3,4]},{"id":"b","decode_steps":1,"token_ids":[2,3]}]
+    out=study.fixed_timing(m,TinyTokenizer(),rows,a,dev,None,h,[1,0],native_rows=native)
+    assert out["skipped_short_native_ids"]==["b"]
+    assert len(out["rows"])==1
+    assert out["rows"][0]["active_fraction"]=={"native":1.,"fixed":.5,"learned":1.}
+
+
+def test_campaign_status_no_model_execution(monkeypatch,tmp_path):
+    p=fake_plan(monkeypatch,tmp_path)
+    report=plan.campaign_status(p)
+    assert report["status"]=="OBSERVATION_ONLY"
+    assert all(x["training"]=="NOT_STARTED" for x in report["slots"])
+    assert len(report["slots"])==12
+    assert report["gates"]["preflight"]=="NOT_STARTED"
+
+
+def test_select_and_pilot_full_structural_path(monkeypatch,tmp_path):
+    torch.set_num_threads(1)
+    a=study.parser().parse_args(["select","--model","synthetic","--device","cpu","--dtype","float32",
+        "--routing","layerwise","--checkpoint",str(tmp_path/"head.pt"),"--dataset","fixture",
+        "--output",str(tmp_path/"sel.json"),"--max-new-tokens","3","--target-active",".5",
+        "--band",".10","--native-min-accuracy","0","--native-min-format","0"])
+    a.prompt="fixture";a.decode_steps=2
+    m,_,_,rev,dev,dtype=load_model(a)
+    m.generation_config.eos_token_id=None
+    h=make_mask_head(m.config.hidden_size,len(m.model.layers),routing="layerwise")
+    with torch.no_grad():
+        for i,layer in enumerate(h.heads):
+            layer.weight.zero_();layer.bias.fill_(1.0 if i==0 else -1.0)
+    from experiments.qwen3.run import head_checkpoint
+    c=head_checkpoint(h,m,a,rev,seed=study.PRIMARY_SEEDS[0],used_examples=1)
+    torch.save(c,a.checkpoint)
+    def split(path,role,limit):
+        return [{"id":role+"-row","prompt":"p","answer":"#### 42"}], {"dataset_split":role,"used_examples":1}
+    monkeypatch.setattr(study,"read_split",split)
+    sel=study.select(m,TinyTokenizer(),a,rev,dev,None,c)
+    assert sel["status"]=="DEV_SELECTED"
+    study.save_new(a.output,sel)
+    a.action="evaluate"; a.selection=a.output
+    result=study.evaluate(m,TinyTokenizer(),a,rev,dev,None,c,sel)
+    assert result["status"]=="PILOT_DIAGNOSTIC_ONLY"
+    assert result["matched_active_proxy"]
+    assert result["summary"]["learned"]["active_fraction"]==.5
+    assert result["learned_vs_native"]["difference"]==0
+    bad=json.loads(json.dumps(sel));bad["selection"]["candidate"]="bad"
+    with pytest.raises(ValueError,match="Invalid frozen"):
+        study.validate_selection(bad,a,c)

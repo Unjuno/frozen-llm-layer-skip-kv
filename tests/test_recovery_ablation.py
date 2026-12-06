@@ -123,3 +123,32 @@ def test_manifest_matches_code():
     manifest = json.loads(source.read_text())
     assert manifest["test_model_evaluation"] is False
     assert {k: (v["count"], v["sha256"]) for k,v in manifest["sets"].items()} == GSM8K_SPLITS
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("work\n$$\n\\boxed{#### 135}\n$$", "135"),
+    ("work\n\\boxed{135}", "135"),
+    ("work\n\\[\\boxed{-1,234.50}\\]", "-1234.50"),
+    ("work\n**#### 42**", "42"),
+    ("work\n#### **42**", "42"),
+    ("work\nFinal answer: 42", "42"),
+    ("work\n#### $42$", "42"),
+    ("work\n$10 + $32 = #### 42", "42"),
+    ("work\nanswer #### 42, then 43", None),
+    ("work\n#### 42 #### 43", None),
+    ("work\n#### \\boxed{42}", "42"),
+    ("work\n42", None),
+    ("work\nThe example is \\boxed{42}", None),
+    ("work\n\\boxed{42 + 1}", None),
+    ("work\n#### 42\nmore", None),
+    ("work\n\\boxed{4,2}", None),
+    ("work\nFinal answer: 42 or 43", None),
+    ("work\n#### 42 x", None),
+])
+def test_explicit_generated_numeric_answer(text, expected):
+    from decimal import Decimal
+    from frozen_skip.task_data import generated_numeric_answer
+    got = generated_numeric_answer(text)
+    assert got == (Decimal(expected) if expected is not None else None)
+    if expected is not None:
+        assert task_exact(text, "#### " + expected, "gsm8k")
