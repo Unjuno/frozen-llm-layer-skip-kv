@@ -1,0 +1,48 @@
+{
+  "status": "PILOT_RUNNER_IMPLEMENTED_CPU_STRUCTURAL_PASS",
+  "base_commit": "293db36185b2cbf236edfdf9c4f374052e141ffb",
+  "gpu_used": false,
+  "official_test_model_evaluation": false,
+  "pytest_pass": 169,
+  "new_tests": 6,
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "cpu": "AMD EPYC 9254",
+    "pytest_threads": 1,
+    "real_verify_threads": 2,
+    "real_verify_dtype": "bfloat16",
+    "batch": 1,
+    "clock_fixed": false
+  },
+  "real_verify": {
+    "status": "PASS",
+    "decode_positions": 2,
+    "first_attempt_6_positions": "TIMEOUT_45_SECONDS",
+    "scope": "numeric replay only; before final training EOS/checkpoint provenance edits, verify executor unchanged"
+  },
+  "native_cli": {
+    "status": "NATIVE_GATE_HOLD",
+    "dev_examples": 1,
+    "max_new_tokens": 8,
+    "scope": "intentionally short CLI check; not an efficacy test"
+  },
+  "tokenizer_audited_non_test_rows": 7473,
+  "resume_test": "synthetic same head tensors and group records continuous vs resumed; not real-model or GPU reproducibility",
+  "test_lock": "CPU negative tests; official Test never evaluated",
+  "dry_run": "12 slots; CUDA execution without --allow-gpu rejected",
+  "unverified": [
+    "long real-model CPU run and full real-model training/selection/evaluation of this revision",
+    "new CPU KV profile and Lean recheck",
+    "target GPU numerical/VRAM/runtime preflight",
+    "scientific quality/efficiency and generalization"
+  ],
+  "artifact_sha256": {
+    "results/readiness_2026-12-06/native_short_summary.json": "b75c756b941f7b33ac71c7691e9fba97b490091eeb6a705104c1a46ae593cc18",
+    "results/readiness_2026-12-06/plan_example.json": "094c5a7784271e41177d20ae24210cb3ef9a5625da39b223007277a6187e4c2f",
+    "results/readiness_2026-12-06/pytest.log": "847ccfe7b37334ba59c1412f92daaa7b19494ddc82586cee0665c6930d4209f7",
+    "results/readiness_2026-12-06/real_verify_short.json": "6580ac55ed5027e56ebdf7a358cf606fcccb29fc6ef366964254ce94a46f0345",
+    "results/readiness_2026-12-06/tokenizer_audit.json": "b1ddca893bd16b050b4f98a488df86fff547648c20dcbc18b630fba7b7bdd354"
+  }
+}

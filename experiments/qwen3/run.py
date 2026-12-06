@@ -31,6 +31,7 @@ from frozen_skip.qwen3_reference import (
 )
 from frozen_skip.kv_planner import load_bound_planner
 from frozen_skip.task_data import jsonl_bytes, check_task_rows, task_exact, numeric_answer, dataset_scope
+from frozen_skip.training_state import ResumeState, source_signature
 
 
 KV_MODES = ("eager", "lazy", "batched")
@@ -575,6 +576,13 @@ def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
         exploration=args.exploration, routing=args.routing,
         kv_chunk_size=getattr(args, "kv_chunk_size", 128),
         kv_planner=bind_kv_planner(model, args))
+    eos_ids = getattr(model.generation_config, "eos_token_id", None)
+    eos_ids = set(eos_ids if isinstance(eos_ids, list) else [eos_ids])
+    if eos_token_id is not None:
+        eos_ids.add(eos_token_id)
+    if eos_token_id is None:
+        # Synthetic structural tests deliberately exercise a fixed horizon.
+        eos_ids = set()
     ids = []
     with torch.no_grad():
         initial = model(input_ids=input_ids, past_key_values=cache,
@@ -583,7 +591,7 @@ def routed_generate(model, input_ids, head, args, device, eos_token_id=None):
         ids.append(token)
         with controller:
             for _ in range(args.max_new_tokens - 1):
-                if token == eos_token_id:
+                if token in eos_ids:
                     break
                 controller.begin_decode()
                 output = model(input_ids=torch.tensor([[token]], device=device),
@@ -718,50 +726,95 @@ def train(model, tokenizer, revision, device, dtype, args):
         device=device, dtype=torch.float32)
     initialize_mask_head(head, args.initial_on)
     optim = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.0)
-    records = []
-    updates = 0
     initial = {k: v.detach().clone() for k, v in head.state_dict().items()}
-    for epoch in range(args.epochs):
-        for idx, item in enumerate(examples):
-            group = [rollout(model, tokenizer, item["prompt"], item["answer"],
-                             head, args, device, task=task) for _ in range(args.rollouts)]
-            group = [g for g in group if g is not None]
-            if len(group) < 2:
-                records.append({"epoch": epoch, "sample": idx, "skipped": "insufficient routed rollouts"})
-                continue
-            qvals = [g["quality_proxy"] for g in group]
-            # When every output is equally wrong, a cost-only update risks
-            # selecting fast but systematically wrong paths.
-            if max(qvals) - min(qvals) < 1e-6 and not any(g["exact"] for g in group) and not args.allow_cost_only:
-                records.append({"epoch": epoch, "sample": idx,
-                                "skipped": "no task-quality discrimination"})
-                continue
-            loss = rloo_loss(group)
-            optim.zero_grad(set_to_none=True)
-            loss.backward()
-            grad_norm = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0).detach().cpu())
-            if not math.isfinite(grad_norm):
-                raise RuntimeError("Non-finite policy gradient")
-            if grad_norm == 0:
-                records.append({"epoch": epoch, "sample": idx, "skipped": "zero gradient"})
-                continue
-            optim.step()
-            updates += 1
-            if any(p.grad is not None for p in model.parameters()):
-                raise RuntimeError("Frozen model received a gradient")
-            records.append({"epoch": epoch, "sample": idx,
-                            "mean_quality_proxy": statistics.mean(qvals),
-                            "mean_exact": statistics.mean(g["exact"] for g in group),
-                            "mean_active": statistics.mean(g["mean_active"] for g in group),
-                            "loss": float(loss.detach().cpu()), "gradient_norm": grad_norm,
-                            "rollouts": [{k: v for k, v in g.items() if k != "logp"} for g in group]})
+    training_options = {key: getattr(args, key) for key in (
+        "epochs", "rollouts", "max_new_tokens", "lr", "exploration",
+        "initial_on", "cost_weight", "allow_cost_only")}
+    compact = getattr(args, "compact_records", False)
+    total = args.epochs * len(examples)
+    identity = {"model": args.model, "revision": revision, "seed": args.seed,
+                "architecture": head.architecture, "tap": args.tap,
+                "device": str(device), "dtype": str(dtype),
+                "torch": str(torch.__version__), "transformers": __import__("transformers").__version__,
+                "cpu_threads": torch.get_num_threads(),
+                "interop_threads": torch.get_num_interop_threads(),
+                "hardware": torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor(),
+                "training": training_options, "data": data_scope,
+                "compact_records": compact, "source": source_signature(),
+                "kv": kv_execution_config(args, bind_kv_planner(model, args))}
+    resume = ResumeState(getattr(args, "resume_state", None), identity, device,
+                         resume=getattr(args, "resume", False))
+    if resume.path and resume.path.resolve() in {Path(args.checkpoint).resolve(),
+                                                Path(args.output).resolve() if args.output else None}:
+        raise ValueError("Resume state, evaluation checkpoint and report must be distinct")
+    records, updates = resume.restore(head, optim, total)
+    stop_after = getattr(args, "stop_after_groups", None)
+    if stop_after is not None and resume.path is None:
+        raise ValueError("--stop-after-groups requires --resume-state")
+    start_group = len(records)
+    def group_record(epoch, idx, item):
+        group = [rollout(model, tokenizer, item["prompt"], item["answer"],
+                         head, args, device, task=task) for _ in range(args.rollouts)]
+        available = [g for g in group if g is not None]
+        row = {"epoch": epoch, "sample": idx, "routed_rollouts": len(available),
+               "requested_rollouts": args.rollouts}
+        # Preserve every trajectory in the denominator: if any trajectory has
+        # no decisions, don't silently condition the RLOO sample on its outcome.
+        if len(available) != args.rollouts:
+            row["skipped"] = "insufficient routed rollouts"
+            return row
+        qvals = [g["quality_proxy"] for g in available]
+        row.update(mean_quality_proxy=statistics.mean(qvals),
+                   mean_exact=statistics.mean(g["exact"] for g in available),
+                   mean_active=statistics.mean(g["mean_active"] for g in available))
+        if compact:
+            row["rollouts"] = [{k: v for k, v in g.items() if k not in ("logp", "mask", "generated")}
+                               | {"generated_chars": len(g["generated"]),
+                                  "generated_sha256": hashlib.sha256(g["generated"].encode()).hexdigest(),
+                                  "decode_steps": len(g["mask"]),
+                                  "mask_sha256": hashlib.sha256(json.dumps(g["mask"], separators=(",", ":")).encode()).hexdigest()}
+                               for g in available]
+        else:
+            row["rollouts"] = [{k: v for k, v in g.items() if k != "logp"} for g in available]
+        if max(qvals) - min(qvals) < 1e-6 and not any(g["exact"] for g in available) and not args.allow_cost_only:
+            row["skipped"] = "no task-quality discrimination"
+            return row
+        loss = rloo_loss(available)
+        optim.zero_grad(set_to_none=True)
+        loss.backward()
+        grad_norm = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0).detach().cpu())
+        if not math.isfinite(grad_norm):
+            raise RuntimeError("Non-finite policy gradient")
+        if grad_norm == 0:
+            row["skipped"] = "zero gradient"
+            return row
+        optim.step()
+        if any(p.grad is not None for p in model.parameters()):
+            raise RuntimeError("Frozen model received a gradient")
+        row.update(loss=float(loss.detach().cpu()), gradient_norm=grad_norm)
+        return row
+    for ordinal in range(start_group, total):
+        epoch, idx = divmod(ordinal, len(examples))
+        row = group_record(epoch, idx, examples[idx])
+        records.append(row)
+        updates += int("loss" in row)
+        stopping = stop_after is not None and len(records) - start_group >= stop_after
+        if (len(records) % getattr(args, "checkpoint_every", 32) == 0
+                or stopping or len(records) == total):
+            resume.save(head, optim, records, updates)
+        if stopping and len(records) < total:
+            save_json(args.output, {"status": "PAUSED_NOT_EVALUATION_CHECKPOINT",
+                                     "completed_groups": len(records), "total_groups": total,
+                                     "updates": updates, "data_scope": data_scope})
+            return
     changed = any(not torch.equal(v, initial[k]) for k, v in head.state_dict().items())
     result = {"environment": metadata(model, args, revision, device, dtype),
               "status": "TRAINED_NOT_VALIDATED" if updates and changed else "NO_EFFECTIVE_UPDATE",
               "updates": updates, "head_changed": changed, "records": records,
-              "training_options": {key: getattr(args, key) for key in (
-                  "epochs", "rollouts", "max_new_tokens", "lr", "exploration",
-                  "initial_on", "cost_weight", "allow_cost_only")},
+              "training_options": training_options,
+              "source_signature": identity["source"],
+              "completed_groups": len(records), "total_groups": total,
+              "compact_records": compact,
               "trainable_parameters": sum(p.numel() for p in head.parameters()),
               **data_scope,
               "initial_on_before_exploration": args.initial_on,
@@ -780,8 +833,11 @@ def train(model, tokenizer, revision, device, dtype, args):
         training="on-policy routing RLOO / supplied JSONL task data",
         seed=args.seed, epoch_count=args.epochs, updates=updates,
         training_options=result["training_options"],
-        **data_scope, reward_definition=result["reward_definition"]))
+        **data_scope, reward_definition=result["reward_definition"],
+        source_signature=identity["source"], completed_groups=len(records),
+        total_groups=total))
     result["checkpoint"] = str(args.checkpoint)
+    result["checkpoint_sha256"] = hashlib.sha256(Path(args.checkpoint).read_bytes()).hexdigest()
     save_json(args.output, result)
 
 
@@ -919,6 +975,11 @@ def make_parser():
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--allow-cost-only", action="store_true")
     p.add_argument("--checkpoint", default="checkpoints/router_pilot.pt")
+    p.add_argument("--resume-state", default=None)
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--checkpoint-every", type=positive_int, default=32)
+    p.add_argument("--stop-after-groups", type=positive_int, default=None)
+    p.add_argument("--compact-records", action="store_true")
     return p
 
 

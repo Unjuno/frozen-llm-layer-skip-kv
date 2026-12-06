@@ -85,3 +85,5 @@ python experiments/qwen3/bench_kv_planner.py --model synthetic \
 ### CPU準備の再構築（2026-12-05）
 
 公開版を基点として、4入力条件の比較と固定GSM8K分割の識別・採点を再構築し、CPUで163テストを検査した。**GPU実験はまだ保留。** 旧ローカルコミットとは別物であり、未復元の実験工程を [再構築記録](docs/20_RECOVERY_PRE_GPU.md) に明記した。
+
+2026-12-06: [実験起動・比較・記録の手順](docs/21_EXPERIMENT_LAUNCH.md) を追加。CPU構造検査169件PASS、GPU未実行。
